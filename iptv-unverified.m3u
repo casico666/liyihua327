@@ -478,8 +478,6 @@ http://50.7.38.210:8072/hbohits_twn/playlist.m3u8?tid=ma34564be88dc14041284&ct=1
 #EXTINF:-1 tvg-name="HGTV居家樂活頻道" group-title="港澳台",HGTV居家樂活頻道
 https://hami.gxdx.org/hami/1901.m3u8?key=0a91c689988e5000119015531abd677ea1ecaf0b674350d7&direct=1
 #EXTINF:-1 tvg-name="HOY IBC (76)" group-title="港澳台",HOY IBC (76)
-https://cdn.qd.je/163189.php?id=hoy76
-#EXTINF:-1 tvg-name="HOY IBC (76)" group-title="港澳台",HOY IBC (76)
 https://hoytv-live-stream.hoy.tv/ch78/index.m3u8
 #EXTINF:-1 tvg-name="HOY TV (77)" group-title="港澳台",HOY TV (77)
 http://120.234.44.98:18180/TV00000000000000000036@HHZT
@@ -701,8 +699,6 @@ https://nat1.gxdx.org/direct/hotel/live1020.m3u8?key=18d7591ba756cafd9b0e57663ad
 https://lihi.cc/JJMvD
 #EXTINF:-1 tvg-name="东森戏剧" group-title="港澳台",东森戏剧
 http://live4play.uk/livehttpplay?channel_id=20072
-#EXTINF:-1 tvg-name="东森戏剧" group-title="港澳台",东森戏剧
-https://cdn.qd.je/163189.php?id=dsxj
 #EXTINF:-1 tvg-name="东森戏剧台" group-title="港澳台",东森戏剧台
 http://iptv12k.com:35461/live/8032022060101/452381/1255.m3u8
 #EXTINF:-1 tvg-name="东森戏剧台" group-title="港澳台",东森戏剧台
@@ -719,8 +715,6 @@ http://45.192.97.170:8880/play/1310.m3u8
 http://31.43.191.125:8080/vip6821768502490/6c17bae55394/34904
 #EXTINF:-1 tvg-name="东森洋片" group-title="港澳台",东森洋片
 http://live4play.uk/livehttpplay?channel_id=20080
-#EXTINF:-1 tvg-name="东森洋片" group-title="港澳台",东森洋片
-https://cdn.qd.je/163189.php?id=dsyp
 #EXTINF:-1 tvg-name="东森洋片台" group-title="港澳台",东森洋片台
 http://iptv12k.com:35461/live/8032022060101/452381/1256.m3u8
 #EXTINF:-1 tvg-name="东森洋片台" group-title="港澳台",东森洋片台
@@ -731,8 +725,6 @@ http://jy.bhzz.today:2026/YY1/WMHS.php?id=404c047310e78077&t=1142712795347248801
 http://live4play.uk/livehttpplay?channel_id=20077
 #EXTINF:-1 tvg-name="东森电影" group-title="港澳台",东森电影
 http://mytv.cdn.com.mp/live/dsdy/stream.m3u8
-#EXTINF:-1 tvg-name="东森电影" group-title="港澳台",东森电影
-https://cdn.qd.je/163189.php?id=dsdy
 #EXTINF:-1 tvg-name="东森电影台" group-title="港澳台",东森电影台
 http://iptv12k.com:35461/live/8032022060101/452381/1254.m3u8
 #EXTINF:-1 tvg-name="东森电影台" group-title="港澳台",东森电影台

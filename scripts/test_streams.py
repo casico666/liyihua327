@@ -739,9 +739,16 @@ BAD_URL_RE = re.compile(
 # wnhhh 里的国内直连源作「主力第 1 路」，云端测通的线路退为第 2 路备用。
 # 所以 build 阶段不看探测结果，每次从 wnhhh 列表里重新取最新地址置顶；
 # 列表里找不到时退回下面写死的地址，保证这几个台的第 1 路不会丢。
+# 每项可带：
+#   fixed   —— 第 1 路写死的地址（优先于 wnhhh 列表，每日更新不会把它换掉）
+#   backups —— 跟在第 1 路后面的固定备用顺序（可选）
+#   pick / fallback —— 从 wnhhh 列表取国内直连地址的匹配规则（没有 fixed 时就是第 1 路）
 HK_TW_PRIORITY = [
+    # Cavio 2026-12-13 实测最流畅，指定为翡翠台第 1 路主力；原国内直连留作第 2 路。
     {"canon": "tvb_jade", "name": "翡翠台 (TVB)",
      "keys": ("翡翠台", "tvb翡翠台"),
+     "fixed": "https://cdn3.indevs.in/stream/live/hlt/",
+     "backups": ("https://cdn.qd.je/163189.php?id=fct",),
      "pick": r"tsfile/live/1079_1\.m3u8",
      "fallback": "http://218.13.139.26:9901/tsfile/live/1079_1.m3u8?key=txiptv&playlive=1&authid=0"},
     {"canon": "tvb_pearl", "name": "明珠台 (TVB)",
@@ -806,13 +813,31 @@ def load_priority_streams():
         keys = {norm(k) for k in spec["keys"]}
         urls = [u for n, us in blocks if norm(n) in keys for u in us
                 if u.startswith("http")]
-        url = next((u for u in urls if re.search(spec["pick"], u)), None)
-        if not url and urls:
-            url = urls[0]
+        domestic = None
+        if spec.get("pick"):
+            domestic = next((u for u in urls if re.search(spec["pick"], u)), None)
+        if not domestic and urls:
+            domestic = urls[0]
+        domestic = clean_url(domestic or spec["fallback"])
+        # fixed 的第 1 路永远优先；国内直连与附加备份按顺序排在第 2/3 路
+        primary = clean_url(spec["fixed"]) if spec.get("fixed") else domestic
+        backups = []
+        for u in (domestic,) + tuple(spec.get("backups", ())):
+            u = clean_url(u)
+            if u and u != primary and u not in backups:
+                backups.append(u)
         out.append({"canon": spec["canon"], "name": spec["name"],
-                    "url": url or spec["fallback"], "rank": rank,
-                    "from_list": bool(url)})
+                    "url": primary, "backups": backups, "rank": rank,
+                    "fixed": bool(spec.get("fixed")),
+                    "from_list": bool(domestic)})
     return out
+
+
+def all_priority_urls(priority=None):
+    """白名单频道的全部地址（第 1 路 + 固定备用），这些不再进备用池"""
+    priority = load_priority_streams() if priority is None else priority
+    return {clean_url(u) for p in priority
+            for u in [p["url"]] + list(p.get("backups") or []) if u}
 
 
 def _keep(cand):
@@ -843,7 +868,7 @@ def stage_build(ttfb_limit=2500, per_channel=2, cap_local=160):
         results = json.load(f)
 
     priority = load_priority_streams()
-    prio_urls = {clean_url(p["url"]) for p in priority}
+    prio_urls = all_priority_urls(priority)
 
     best = defaultdict(list)      # canon -> [cand]
     unverified = defaultdict(list)
@@ -1088,12 +1113,21 @@ def enforce_hk_tw_priority(priority=None):
         grp = tgt[canon]
         logo = next((_ext_attr(g["ext"], "tvg-logo") for g in grp
                      if _ext_attr(g["ext"], "tvg-logo")), "")
-        final.append({"ext": _extinf(p["name"], GROUPS["hktw"], logo),
-                      "url": p["url"], "name": p["name"], "cat": "hktw",
-                      "canon": canon})
-        backup = next((g for g in grp if g["url"] != p["url"]), None)
-        if backup:
-            final.append(backup)
+        # 第 1 路 + 固定备用顺序（翡翠台是 3 路：indevs → 国内直连 → cdn.qd.je）
+        emitted = []
+        for u in [p["url"]] + list(p.get("backups") or []):
+            u = clean_url(u)
+            if u and u not in emitted:
+                emitted.append(u)
+        if len(emitted) == 1:            # 没给 backups：维持原逻辑，留现文件里一条最佳备用
+            extra = next((g["url"] for g in grp
+                          if clean_url(g["url"]) not in emitted), None)
+            if extra:
+                emitted.append(clean_url(extra))
+        for u in emitted:
+            final.append({"ext": _extinf(p["name"], GROUPS["hktw"], logo),
+                          "url": u, "name": p["name"], "cat": "hktw",
+                          "canon": canon})
     for p in priority:               # 现文件里根本没有这个台：补在最前面
         if p["canon"] not in done:
             final.insert(0, {"ext": _extinf(p["name"], GROUPS["hktw"]),
@@ -1133,7 +1167,7 @@ def enforce_hk_tw_priority(priority=None):
     # 已在主力第 1 路的国内直连源不再重复列在备用池
     unv = os.path.join(DIST, "iptv-unverified.m3u")
     if os.path.exists(unv):
-        prio_urls = {clean_url(p["url"]) for p in priority}
+        prio_urls = all_priority_urls(priority)
         prio_bare = {u.split("?", 1)[0] for u in prio_urls}
         keep = [r for r in read_dist(unv)
                 if clean_url(r["url"]) not in prio_urls
