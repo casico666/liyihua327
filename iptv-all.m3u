@@ -44,7 +44,7 @@ https://iptv.catvod.com/catvod.php?id=lnws
 #EXTINF:-1 tvg-name="CCTV-2" tvg-logo="https://iptv.yang-1989.xyz/logo/CCTV2.webp" group-title="中国大陆",CCTV-2
 https://iptv.yang-1989.xyz/cn/qtsps6.m3u8
 #EXTINF:-1 tvg-name="CCTV-2" tvg-logo="https://iptv.yang-1989.xyz/logo/CCTV2.webp" group-title="中国大陆",CCTV-2
-http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-2-HQ/G_CCTV-2-HQ.m3u8
+https://php.jdshipin.com/TVOD/iptv.php?id=cctv2
 #EXTINF:-1 tvg-name="湖北卫视" group-title="中国大陆",湖北卫视
 https://iptv.catvod.com/catvod.php?id=hubws
 #EXTINF:-1 tvg-name="贵州卫视" group-title="中国大陆",贵州卫视
