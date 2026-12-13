@@ -114,7 +114,7 @@ for k, (cid, disp) in SATELLITE.items():
     _alias({k, k.replace("卫视", ""), k.replace("卫视", "tv")}, cid, disp, "cn", "卫视")
 
 # ---- 港澳台 ----
-_alias({"翡翠台", "jade", "tvbjade", "无线翡翠台"}, "tvb_jade", "翡翠台 (TVB)", "hktw", "香港")
+_alias({"翡翠台", "jade", "tvbjade", "无线翡翠台", "tvb翡翠台"}, "tvb_jade", "翡翠台 (TVB)", "hktw", "香港")
 _alias({"明珠台", "pearl", "tvbpearl", "无线明珠台"}, "tvb_pearl", "明珠台 (TVB)", "hktw", "香港")
 _alias({"无线新闻台", "tvb新闻台", "tvbnews", "无线新闻"}, "tvb_news", "无线新闻台", "hktw", "香港")
 _alias({"无线财经资讯台", "tvbfinance", "无线财经"}, "tvb_finance", "无线财经资讯台", "hktw", "香港")
@@ -730,6 +730,90 @@ BAD_URL_RE = re.compile(
     r"(\.swf($|\?)|player\.cntv\.cn|live_HLSDRM|\.html?($|\?)|/about1080p|"
     r"\.jpg($|\?)|testvideo|/test/)", re.I)
 
+# ---------------------------------------------------------------------------
+# 港台「国内直连优先」白名单（wnhhh/iptv-list）
+# ---------------------------------------------------------------------------
+# 云端测速节点在美西，只能连 80/443，而国内 IPTV 内网 CDN 的港台源用的多是
+# 9901 / 50085 / 8445 这类非标端口，在这里一律 precheck 成 unsupported_port，
+# 于是会被踢进 unverified 备用池。2026-12-13 Cavio 明确选择：这几个频道直接用
+# wnhhh 里的国内直连源作「主力第 1 路」，云端测通的线路退为第 2 路备用。
+# 所以 build 阶段不看探测结果，每次从 wnhhh 列表里重新取最新地址置顶；
+# 列表里找不到时退回下面写死的地址，保证这几个台的第 1 路不会丢。
+HK_TW_PRIORITY = [
+    {"canon": "tvb_jade", "name": "翡翠台 (TVB)",
+     "keys": ("翡翠台", "tvb翡翠台"),
+     "pick": r"tsfile/live/1079_1\.m3u8",
+     "fallback": "http://218.13.139.26:9901/tsfile/live/1079_1.m3u8?key=txiptv&playlive=1&authid=0"},
+    {"canon": "tvb_pearl", "name": "明珠台 (TVB)",
+     "keys": ("明珠台", "tvb明珠台"),
+     "pick": r"tsfile/live/0018_1\.m3u8",
+     "fallback": "http://183.62.8.58:50085/tsfile/live/0018_1.m3u8?key=txiptv&playlive=1&authid=0"},
+    {"canon": "phoenix_cn", "name": "凤凰卫视中文台",
+     "keys": ("凤凰中文", "凤凰卫视中文台"),
+     "pick": r"tsfile/live/1020_1\.m3u8",
+     "fallback": "http://221.7.175.154:8445/tsfile/live/1020_1.m3u8?key=txiptv&playlive=1&authid=0"},
+    {"canon": "phoenix_info", "name": "凤凰卫视资讯台",
+     "keys": ("凤凰资讯", "凤凰卫视资讯台"),
+     "pick": r"tsfile/live/1021_1\.m3u8",
+     "fallback": "http://221.7.175.154:8445/tsfile/live/1021_1.m3u8?key=txiptv&playlive=1&authid=0"},
+    {"canon": "tvb_plus", "name": "TVB Plus",
+     "keys": ("tvbplus", "tvb plus"),
+     "pick": r"live/tvbp\.flv",
+     "fallback": "http://128.14.206.166/pull-f5.flive.douyincdn.com/live/tvbp.flv"},
+    {"canon": "tvb_news", "name": "无线新闻台",
+     "keys": ("无线新闻台", "无线新闻", "tvb新闻台"),
+     "pick": r"live/wxxw\.flv",
+     "fallback": "http://128.14.206.166/pull-f5.flive.douyincdn.com/live/wxxw.flv"},
+]
+
+# 每天 fetch_sources.py 会刷新 src/ 里的 wnhhh 列表；work/wnhhh-fresh.m3u
+# 是人工对比时留的一份快照，作为次选。
+PRIORITY_SOURCES = ("src/wnhhh__iptv-list__iptv.m3u", "work/wnhhh-fresh.m3u")
+
+
+def clean_url(u: str) -> str:
+    """去掉播放列表里的展示后缀（$LR…）与 '#'/';' 拼接的备用地址"""
+    u = u.split("$", 1)[0]
+    u = re.split(r"[#;](?=https?://)|#$", u, 1)[0]
+    return u.strip()
+
+
+def load_priority_streams():
+    """从 wnhhh 列表取每个白名单频道的最新国内直连地址（取不到就用 fallback）"""
+    blocks = []
+    for rel in PRIORITY_SOURCES:
+        path = os.path.join(ROOT, rel)
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding="utf-8", errors="ignore") as f:
+            name, urls = None, []
+            for line in f:
+                line = line.strip()
+                if line.startswith("#EXTINF"):
+                    if name:
+                        blocks.append((name, urls))
+                    name = line.split(",", 1)[1].strip() if "," in line else ""
+                    urls = []
+                elif line and not line.startswith("#") and name:
+                    # 一个台下面可以挂多条线路（wnhhh 就是这么排的）
+                    urls.append(clean_url(line))
+            if name:
+                blocks.append((name, urls))
+        if blocks:
+            break
+    out = []
+    for rank, spec in enumerate(HK_TW_PRIORITY):
+        keys = {norm(k) for k in spec["keys"]}
+        urls = [u for n, us in blocks if norm(n) in keys for u in us
+                if u.startswith("http")]
+        url = next((u for u in urls if re.search(spec["pick"], u)), None)
+        if not url and urls:
+            url = urls[0]
+        out.append({"canon": spec["canon"], "name": spec["name"],
+                    "url": url or spec["fallback"], "rank": rank,
+                    "from_list": bool(url)})
+    return out
+
 
 def _keep(cand):
     name, url = cand["name"], cand["url"]
@@ -758,6 +842,9 @@ def stage_build(ttfb_limit=2500, per_channel=2, cap_local=160):
     with open(os.path.join(WORK, "results.json"), encoding="utf-8") as f:
         results = json.load(f)
 
+    priority = load_priority_streams()
+    prio_urls = {clean_url(p["url"]) for p in priority}
+
     best = defaultdict(list)      # canon -> [cand]
     unverified = defaultdict(list)
     stats = {"urls": len(results), "ok": 0, "classified": 0, "dropped": 0,
@@ -774,12 +861,14 @@ def stage_build(ttfb_limit=2500, per_channel=2, cap_local=160):
             continue
         stats["classified"] += 1
         if not r.get("ok"):
+            if clean_url(u) in prio_urls:      # 白名单源已在主力第 1 路，不重复进备用池
+                continue
             keep = (canon in INTL_BRANDS or canon in HK_TW_KEEP
                     or sub in ("央视", "卫视")
                     or (cat == "hktw" and re.search(r"[\u4e00-\u9fff]", disp)))
             if keep:
                 unverified[cat].append({
-                    "canon": canon, "name": disp, "url": u,
+                    "canon": canon, "name": disp, "url": clean_url(u),
                     "reason": r.get("err", "?"), "repo": e["repo"],
                     "stack": e.get("stack", "ipv4")})
             continue
@@ -790,9 +879,10 @@ def stage_build(ttfb_limit=2500, per_channel=2, cap_local=160):
             continue
         bw = r.get("bandwidth") or 0
         score = ttl + (0 if cn_friendly(u) else 250) - min(bw / 1e6, 8) * 20
-        cand = {"canon": canon, "name": disp, "url": u, "cat": cat, "sub": sub,
+        cand = {"canon": canon, "name": disp, "url": clean_url(u), "cat": cat, "sub": sub,
                 "ttfb": lat, "ttl": ttl, "bw": bw, "repo": e["repo"],
                 "logo": e.get("logo", ""), "score": round(score),
+                "dirty": clean_url(u) != u,
                 "cn_friendly": cn_friendly(u), "stack": e.get("stack", "ipv4")}
         if not _keep(cand):
             stats["dropped"] += 1
@@ -801,7 +891,7 @@ def stage_build(ttfb_limit=2500, per_channel=2, cap_local=160):
 
     picked, local_n = [], 0
     for canon, cands in best.items():
-        cands.sort(key=lambda c: c["score"])
+        cands.sort(key=lambda c: (c.get("dirty", False), c["score"]))
         seen_urls, n = set(), 0
         for c in cands:
             if c["url"] in seen_urls:
@@ -833,19 +923,28 @@ def stage_build(ttfb_limit=2500, per_channel=2, cap_local=160):
     write_txt(os.path.join(DIST, "iptv-all.txt"), picked)
     write_unverified(os.path.join(DIST, "iptv-unverified.m3u"), unverified)
 
+    # 港台国内直连白名单：无条件置为第 1 路（云端测不到非 80/443 端口，这里不看探测结果）
+    final = enforce_hk_tw_priority(priority)
+    stats["channels"] = final["lines_by_cat"]
+    stats["final_lines"] = final["lines"]
+    stats["final_channels"] = final["channels"]
+
     with open(os.path.join(WORK, "build-stats.json"), "w", encoding="utf-8") as f:
         json.dump({k: v for k, v in stats.items()}, f, ensure_ascii=False,
                   default=dict, indent=1)
     with open(os.path.join(WORK, "picked.json"), "w", encoding="utf-8") as f:
         json.dump(picked, f, ensure_ascii=False, indent=1)
 
-    print(f"built: {len(picked)} lines, channels={dict(stats['channels'])}, "
+    print(f"built: {stats['final_lines']} lines, channels={dict(stats['channels'])}, "
           f"ok urls={stats['ok']}, classified={stats['classified']}, "
           f"dropped={stats['dropped']}")
+    print("  港台第 1 路(国内直连): " + ", ".join(
+        f'{p["name"]}{"" if p["from_list"] else "(fallback)"}' for p in priority))
     return picked, unverified, stats
 
 
 GROUPS = {"cn": "中国大陆", "hktw": "港澳台", "intl": "国际频道"}
+GROUP_CAT = {v: k for k, v in GROUPS.items()}
 EPG_CN = "https://live.fanmingming.cn/e.xml"
 
 
@@ -918,10 +1017,148 @@ def write_unverified(path, unverified, cap=3):
 
 
 # ---------------------------------------------------------------------------
+def _ext_name(ext):
+    return ext.split(",", 1)[1].strip() if "," in ext else ""
+
+
+def _ext_attr(ext, key):
+    m = re.search(key + r'="([^"]*)"', ext)
+    return m.group(1) if m else ""
+
+
+def _extinf(name, group, logo=""):
+    logo_s = ' tvg-logo="' + logo + '"' if logo else ""
+    return ('#EXTINF:-1 tvg-name="' + name + '"' + logo_s
+            + ' group-title="' + group + '",' + name)
+
+
+def read_dist(path):
+    """读出 dist m3u 的 (EXTINF, url) 对（Extinf 属性原样保留）"""
+    rows, ext = [], None
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#EXTM3U"):
+                continue
+            if line.startswith("#EXTINF"):
+                ext = line
+            elif line.startswith("#"):
+                continue
+            elif ext:
+                rows.append({"ext": ext, "url": line})
+                ext = None
+    return rows
+
+
+def enforce_hk_tw_priority(priority=None):
+    """把港台国内直连白名单强制放在对应频道的第 1 路，原云端最佳线路留作第 2 路。
+
+    直接改 dist/liyihua327-cool.m3u 并重写全部输出文件；可重复执行（幂等）。
+    build 末尾会自动调一次；也可单独跑 `--stage priority` 补一刀。
+    """
+    priority = load_priority_streams() if priority is None else priority
+    path = os.path.join(DIST, "liyihua327-cool.m3u")
+    if not os.path.exists(path):
+        print("  ! dist/liyihua327-cool.m3u 不存在，跳过港台白名单")
+        return {"lines": 0, "channels": 0, "lines_by_cat": defaultdict(int)}
+    rows = read_dist(path)
+
+    prio_map = {p["canon"]: p for p in priority}
+    tgt = defaultdict(list)          # 白名单频道在现文件里的全部线路（保持原顺序）
+    for r in rows:
+        name = _ext_name(r["ext"])
+        canon, _disp, cat, _sub = classify(name, r["url"])
+        r["name"] = name
+        r["cat"] = GROUP_CAT.get(_ext_attr(r["ext"], "group-title")) or cat or "cn"
+        r["canon"] = canon or "name:" + name
+        if r["canon"] in prio_map:
+            tgt[r["canon"]].append(r)
+
+    # 只在频道第一次出现的位置改写：第 1 路国内直连 + 原最佳 1 条备用，其余频道完全不动
+    final, done = [], set()
+    for r in rows:
+        canon = r["canon"]
+        if canon not in prio_map:
+            final.append(r)
+            continue
+        if canon in done:
+            continue
+        done.add(canon)
+        p = prio_map[canon]
+        grp = tgt[canon]
+        logo = next((_ext_attr(g["ext"], "tvg-logo") for g in grp
+                     if _ext_attr(g["ext"], "tvg-logo")), "")
+        final.append({"ext": _extinf(p["name"], GROUPS["hktw"], logo),
+                      "url": p["url"], "name": p["name"], "cat": "hktw",
+                      "canon": canon})
+        backup = next((g for g in grp if g["url"] != p["url"]), None)
+        if backup:
+            final.append(backup)
+    for p in priority:               # 现文件里根本没有这个台：补在最前面
+        if p["canon"] not in done:
+            final.insert(0, {"ext": _extinf(p["name"], GROUPS["hktw"]),
+                             "url": p["url"], "name": p["name"],
+                             "cat": "hktw", "canon": p["canon"]})
+
+    lines_by_cat = defaultdict(int)
+    for g in final:
+        lines_by_cat[g["cat"]] += 1
+
+    for kind in ("all", "cn", "hktw", "intl"):
+        items = final if kind == "all" else [c for c in final if c["cat"] == kind]
+        outs = (["liyihua327-cool.m3u", "iptv-all.m3u"] if kind == "all"
+                else ["iptv-" + kind + ".m3u"])
+        head = "#EXTM3U" + (' x-tvg-url="' + EPG_CN + '"' if kind in ("cn", "all") else "")
+        for out in outs:
+            with open(os.path.join(DIST, out), "w", encoding="utf-8") as f:
+                f.write(head + "\n")
+                for c in items:
+                    f.write(c["ext"] + "\n" + c["url"] + "\n")
+            print("  wrote " + out + ": " + str(len(items)) + " entries")
+
+    for out in ("liyihua327-cool.txt", "iptv-all.txt"):
+        lines = []
+        for cat in ("cn", "hktw", "intl"):
+            items = [c for c in final if c["cat"] == cat]
+            if not items:
+                continue
+            lines.append(GROUPS[cat] + ",#genre#")
+            for c in items:
+                lines.append(c["name"] + "," + c["url"])
+            lines.append("")
+        with open(os.path.join(DIST, out), "w", encoding="utf-8") as f:
+            f.write("\n".join(lines))
+        print("  wrote " + out)
+
+    # 已在主力第 1 路的国内直连源不再重复列在备用池
+    unv = os.path.join(DIST, "iptv-unverified.m3u")
+    if os.path.exists(unv):
+        prio_urls = {clean_url(p["url"]) for p in priority}
+        prio_bare = {u.split("?", 1)[0] for u in prio_urls}
+        keep = [r for r in read_dist(unv)
+                if clean_url(r["url"]) not in prio_urls
+                and r["url"].split("?", 1)[0] not in prio_bare]
+        with open(unv, "w", encoding="utf-8") as f:
+            f.write("#EXTM3U\n")
+            for r in keep:
+                f.write(r["ext"] + "\n" + r["url"] + "\n")
+        print("  wrote iptv-unverified.m3u: " + str(len(keep)) + " entries")
+
+    names = defaultdict(set)
+    for c in final:
+        names[c["cat"]].add(c["name"])
+    print("  final: " + str(len(final)) + " lines, "
+          + str(len(names["cn"]) + len(names["hktw"]) + len(names["intl"])) + " channels")
+    return {"lines": len(final),
+            "channels": len(names["cn"]) + len(names["hktw"]) + len(names["intl"]),
+            "lines_by_cat": lines_by_cat}
+
+
+# ---------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", default="all",
-                    choices=["all", "fetch", "probe", "build"])
+                    choices=["all", "fetch", "probe", "build", "priority"])
     ap.add_argument("--conc", type=int, default=60)
     ap.add_argument("--retry-failed", action="store_true")
     ap.add_argument("--ttfb", type=int, default=2500)
@@ -936,6 +1173,8 @@ def main():
         asyncio.run(stage_probe(a.conc, a.ttfb, a.limit, a.only, a.retry_failed))
     if a.stage in ("all", "build"):
         stage_build(a.ttfb, a.per_channel)
+    if a.stage == "priority":
+        enforce_hk_tw_priority()
 
 
 if __name__ == "__main__":

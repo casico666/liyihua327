@@ -3,23 +3,23 @@
 > 自动搜集 GitHub 上近期活跃维护的公开直播源，逐条本地实测延迟与可播放性，
 > 只保留真正拉得动流的线路，按 **中国大陆 / 港澳台 / 国际频道** 分组输出。
 
-- **本次生成时间**：2026-12-13 11:30（Asia/Shanghai）
+- **本次生成时间**：2026-12-13 11:55（Asia/Shanghai）
 - **上游**：23 个 GitHub 仓库 / 77 个播放列表（其中 22 个是仓库主人加星的活跃源）
 - **解析条目**：46,741 条 → 去重后 **23,435 个唯一流地址**
 - **实测通过**：5,738 个地址真的能拉到流（详见下方「测速方法与统计」）
-- **最终成品**：**456 条线路 / 273 个频道**（每台最多 2 条线路，主力 + 备用）
+- **最终成品**：**455 条线路 / 272 个频道**（每台最多 2 条线路，主力 + 备用）
 
 ## 文件说明
 
 | 文件 | 内容 | 条目 |
 |---|---|---|
-| `liyihua327-cool.m3u` | **主文件**：全部测通线路，含三分类分组 | 456 |
-| `liyihua327-cool.txt` | 主文件的 TXT 版（TVBox / 影视仓直接导入） | 456 |
+| `liyihua327-cool.m3u` | **主文件**：全部测通线路，含三分类分组 | 455 |
+| `liyihua327-cool.txt` | 主文件的 TXT 版（TVBox / 影视仓直接导入） | 455 |
 | `iptv-cn.m3u` | 仅中国大陆（央视 / 卫视 / 地方台） | 263 |
-| `iptv-hktw.m3u` | 仅港澳台 | 145 |
+| `iptv-hktw.m3u` | 仅港澳台 | 144 |
 | `iptv-intl.m3u` | 仅国际频道（CNN / BBC / NHK 等） | 48 |
-| `iptv-all.m3u` / `iptv-all.txt` | 与主文件内容一致（兼容旧文件名） | 456 |
-| `iptv-unverified.m3u` | 备用池：云端测不通、但国内网络有机会可用的源 | 872 |
+| `iptv-all.m3u` / `iptv-all.txt` | 与主文件内容一致（兼容旧文件名） | 455 |
+| `iptv-unverified.m3u` | 备用池：云端测不通、但国内网络有机会可用的源 | 871 |
 
 ## 直接使用
 
@@ -45,7 +45,7 @@ https://raw.githubusercontent.com/casico666/liyihua327/main/iptv-intl.m3u
 
 ## 频道覆盖
 
-**中国大陆（154 个频道 / 263 条线路）**
+**中国大陆（157 个频道 / 263 条线路）**
 - 央视：CCTV-1 ~ CCTV-17 全覆盖，另含 CCTV-4K、CCTV-5+（缺 CCTV-8K）
 - 卫视 41 个：湖南、浙江、江苏、东方、北京、广东、深圳、山东、安徽、湖北、四川、
   河南、河北、江西、辽宁、黑龙江、吉林、陕西、山西、广西、云南、贵州、甘肃、
@@ -54,7 +54,7 @@ https://raw.githubusercontent.com/casico666/liyihua327/main/iptv-intl.m3u
 - 地方台 99 个：北京新闻、广东珠江、广州综合/新闻、哈尔滨系列、南京系列、
   浙江各县市台、吉林各县市台等
 
-**港澳台（99 个频道 / 153 条线路）**
+**港澳台（88 个频道 / 144 条线路）**
 - 香港：TVB 翡翠台、明珠台、无线新闻台、TVB Plus、TVB 经典台、TVB 娱乐新闻台、
   凤凰卫视中文台 / 资讯台 / 香港台、ViuTV、ViuTVsix、HOY TV(77) / HOY IBC(76)、
   RTHK 31/32/33/34、TVBS 亚洲台
@@ -69,6 +69,27 @@ CNN International、CNN Headline、BBC News / BBC One / BBC Two、NHK World-Japa
 Bloomberg TV、CNBC、Sky News、Al Jazeera English、DW English、France 24 English、
 Euronews、CNA、TRT World、Arirang TV、TV5Monde、VOA、ABC News Live、CBS News、
 NBC News NOW、Fox News、MSNBC、CGTN（英/纪录/法/西/俄/阿）
+
+## 港台「国内直连优先」白名单（2026-12-13 起）
+
+云端测速机在美国，只能连 80/443 端口；国内 IPTV 内网 CDN 的港台源都是 9901 / 50085 /
+8445 这类非标端口，在这里一律测不了。按本人要求，下面 6 个台**直接用 wnhhh/iptv-list
+里的国内直连源作主力第 1 路**，云端测通的线路保留为第 2 路备用：
+
+| 频道 | 第 1 路（国内直连，wnhhh） |
+|---|---|
+| 翡翠台 (TVB) | `http://218.13.139.26:9901/tsfile/live/1079_1.m3u8?key=txiptv&playlive=1&authid=0` |
+| 明珠台 (TVB) | `http://183.62.8.58:50085/tsfile/live/0018_1.m3u8?key=txiptv&playlive=1&authid=0` |
+| 凤凰卫视中文台 | `http://221.7.175.154:8445/tsfile/live/1020_1.m3u8?key=txiptv&playlive=1&authid=0` |
+| 凤凰卫视资讯台 | `http://221.7.175.154:8445/tsfile/live/1021_1.m3u8?key=txiptv&playlive=1&authid=0` |
+| TVB Plus | `http://128.14.206.166/pull-f5.flive.douyincdn.com/live/tvbp.flv` |
+| 无线新闻台 | `http://128.14.206.166/pull-f5.flive.douyincdn.com/live/wxxw.flv` |
+
+- 规则写在 `scripts/test_streams.py`（`HK_TW_PRIORITY`）：每次 build 末尾都会从最新的
+  `src/wnhhh__iptv-list__iptv.m3u` 重新取这几个台的地址，无条件置顶为第 1 路，
+  不会因为「云端非 80/443 端口测不了」被剔回备用池；wnhhh 哪天不提供就退回写死的地址。
+- 手动补一刀（不重跑测速）：`python3 scripts/test_streams.py --stage priority`。
+- 这 6 条没经过云端实测，通不通只能以国内家宽实际播放为准。
 
 ## 测速方法与统计
 
@@ -90,8 +111,8 @@ NBC News NOW、Fox News、MSNBC、CGTN（英/纪录/法/西/俄/阿）
 
 | 分类 | 线路 | 频道 | TTFB 中位 | 最快 | 最慢 |
 |---|---|---|---|---|---|
-| 中国大陆 | 263 | 154 | 379 ms | 55 ms | 2,446 ms |
-| 港澳台 | 145 | 99 | 178 ms | 16 ms | 2,000 ms |
+| 中国大陆 | 263 | 157 | 379 ms | 55 ms | 2,446 ms |
+| 港澳台 | 144 | 88 | 178 ms | 16 ms | 2,000 ms |
 | 国际频道 | 48 | 27 | 227 ms | 26 ms | 1,213 ms |
 
 全量 23,435 个地址的探测结论：通过 5,738；连接失败 2,921；超时 2,272；
@@ -111,6 +132,8 @@ NBC News NOW、Fox News、MSNBC、CGTN（英/纪录/法/西/俄/阿）
   TTFB + 分片校验），对宁夏、山东、四川、新疆、内蒙古、甘肃、北京、河北卫视和
   CCTV-13、河南、厦门、Arirang、浙江新闻、延边卫视等把偏慢或失效的备用线路换成了
   更快更稳的一条；CCTV / 卫视的主力绝大多数仍比对方快，未替换。
+- **港台第 1 路（2026-12-13 11:55）**：按本人选择，翡翠台 / 明珠台 / 凤凰中文 / 凤凰资讯 /
+  TVB Plus / 无线新闻台 改用 wnhhh 的国内直连源作第 1 路（详见上一节），原测通线路留作第 2 路。
 - 因此：**主力文件里的每一条都是在本次云端实测中真拉到流分片的**；
   备用池里的则是「大概率国内可用、但本次无法验证」，建议在电视上试过再删。
 
@@ -159,7 +182,8 @@ NBC News NOW、Fox News、MSNBC、CGTN（英/纪录/法/西/俄/阿）
 ```bash
 python3 scripts/fetch_sources.py          # 刷新 sources.json 并下载全部上游
 python3 scripts/test_streams.py --stage probe --conc 60   # 实测（可断点续跑）
-python3 scripts/test_streams.py --stage build             # 生成 dist/
+python3 scripts/test_streams.py --stage build             # 生成 dist/（末尾自动套港台白名单）
+python3 scripts/test_streams.py --stage priority          # 只补港台第 1 路白名单，不重测
 python3 scripts/compare_wnhhh.py probe                    # 与 wnhhh/iptv-list 同轮对比
 python3 scripts/compare_wnhhh.py report                   # 逐台对比结论
 ```

@@ -45,12 +45,12 @@ http://4gtv.cnlive.club/channel/4fa717ad/index.m3u8?q=1782639885837
 http://4gtv.cnlive.club/channel/n37458587/index.m3u8?q=1782639885837
 #EXTINF:-1 tvg-name="寰宇新闻台" group-title="港澳台",寰宇新闻台
 http://4gtv.cnlive.club/channel/n4da4274/index.m3u8?q=1782639885837
+#EXTINF:-1 tvg-name="翡翠台 (TVB)" tvg-logo="https://ghfast.top/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/TVB翡翠台.png" group-title="港澳台",翡翠台 (TVB)
+http://218.13.139.26:9901/tsfile/live/1079_1.m3u8?key=txiptv&playlive=1&authid=0
 #EXTINF:-1 tvg-name="翡翠台 (TVB)" group-title="港澳台",翡翠台 (TVB)
 https://cdn.qd.je/163189.php?id=fct
 #EXTINF:-1 tvg-name="台视新闻" group-title="港澳台",台视新闻
 http://38.64.72.148:80/hls/modn/list/4013/playlist.m3u8
-#EXTINF:-1 tvg-name="TVB翡翠台" tvg-logo="https://ghfast.top/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/TVB翡翠台.png" group-title="港澳台",TVB翡翠台
-https://cdn6.cc.cd/163189/fct
 #EXTINF:-1 tvg-name="东森美洲卫视" group-title="港澳台",东森美洲卫视
 http://38.64.72.148/hls/modn/list/2015/playlist.m3u8
 #EXTINF:-1 tvg-name="台视新闻" group-title="港澳台",台视新闻
@@ -59,12 +59,14 @@ http://38.64.72.148/hls/modn/list/4013/playlist.m3u8
 http://38.64.72.148:80/hls/modn/list/4005/playlist.m3u8
 #EXTINF:-1 tvg-name="TVBS 新闻台" tvg-logo="https://ghfast.top/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/TVBS新闻台.png" group-title="港澳台",TVBS 新闻台
 http://38.64.72.148/hls/modn/list/4027/playlist.m3u8
-#EXTINF:-1 tvg-name="翡翠台 (TVB)" group-title="港澳台",翡翠台 (TVB)
-https://cdn.qd.je/163189/jade
 #EXTINF:-1 tvg-name="民视台湾台" group-title="港澳台",民视台湾台
 http://4gtv.cnlive.club/channel/nce5d867/index.m3u8?q=1782639885837
 #EXTINF:-1 tvg-name="凤凰卫视中文台" group-title="港澳台",凤凰卫视中文台
+http://221.7.175.154:8445/tsfile/live/1020_1.m3u8
+#EXTINF:-1 tvg-name="凤凰卫视中文台" group-title="港澳台",凤凰卫视中文台
 https://cdn.qd.je/163189.php?id=fhzw
+#EXTINF:-1 tvg-name="TVB Plus" tvg-logo="https://ghfast.top/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/TVBPlus.png" group-title="港澳台",TVB Plus
+http://128.14.206.166/pull-f5.flive.douyincdn.com/live/tvbp.flv
 #EXTINF:-1 tvg-name="TVB Plus" tvg-logo="https://ghfast.top/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/TVBPlus.png" group-title="港澳台",TVB Plus
 https://cdn.qd.je/163189.php?id=tvbp
 #EXTINF:-1 tvg-name="纬来育乐台" group-title="港澳台",纬来育乐台
@@ -72,9 +74,9 @@ https://live.catvod.com/live.php?id=videolandmax
 #EXTINF:-1 tvg-name="东森美洲卫视" group-title="港澳台",东森美洲卫视
 http://38.64.72.148/hls/modn/list/2015/chunklist1.m3u8
 #EXTINF:-1 tvg-name="凤凰卫视资讯台" group-title="港澳台",凤凰卫视资讯台
-http://cdn5.163189.xyz/163189/fhzx
+http://221.7.175.154:8445/tsfile/live/1021_1.m3u8?key=txiptv&playlive=1&authid=0
 #EXTINF:-1 tvg-name="凤凰卫视资讯台" group-title="港澳台",凤凰卫视资讯台
-https://cdn.qd.je/163189.php?id=fhzx
+http://cdn5.163189.xyz/163189/fhzx
 #EXTINF:-1 tvg-name="TVBS 亚洲台" tvg-logo="https://ghfast.top/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/TVBS亚洲.png" group-title="港澳台",TVBS 亚洲台
 http://38.64.72.148/hls/modn/list/4005/chunklist1.m3u8
 #EXTINF:-1 tvg-name="台视" group-title="港澳台",台视
@@ -82,13 +84,15 @@ http://38.64.72.148/hls/modn/list/4013/chunklist0.m3u8
 #EXTINF:-1 tvg-name="TW台视新闻" group-title="港澳台",TW台视新闻
 http://38.64.72.148:80/hls/modn/list/4013/chunklist1.m3u8
 #EXTINF:-1 tvg-name="无线新闻台" group-title="港澳台",无线新闻台
+http://128.14.206.166/pull-f5.flive.douyincdn.com/live/wxxw.flv
+#EXTINF:-1 tvg-name="无线新闻台" group-title="港澳台",无线新闻台
 https://cdn.qd.je/163189.php?id=wxxw
-#EXTINF:-1 tvg-name="凤凰卫视中文台" group-title="港澳台",凤凰卫视中文台
-https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/476959.m3u8
 #EXTINF:-1 tvg-name="凤凰卫视香港台" group-title="港澳台",凤凰卫视香港台
 http://cdn5.163189.xyz/163189/fhhk
 #EXTINF:-1 tvg-name="纬来育乐台" group-title="港澳台",纬来育乐台
 https://live.catvod.com/live.php?id=videolandyule
+#EXTINF:-1 tvg-name="明珠台 (TVB)" tvg-logo="https://ghfast.top/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/TVBPearl.png" group-title="港澳台",明珠台 (TVB)
+http://183.62.8.58:50085/tsfile/live/0018_1.m3u8?key=txiptv&playlive=1&authid=0
 #EXTINF:-1 tvg-name="明珠台 (TVB)" tvg-logo="https://ghfast.top/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/TVBPearl.png" group-title="港澳台",明珠台 (TVB)
 https://cdn.qd.je/163189.php?id=mzt
 #EXTINF:-1 tvg-name="凤凰卫视香港台" group-title="港澳台",凤凰卫视香港台
@@ -97,10 +101,6 @@ https://cdn.qd.je/163189.php?id=fhhk
 http://4gtv.cnlive.club/channel/n1ea96b20/index.m3u8?q=1782639885837
 #EXTINF:-1 tvg-name="东森新闻美洲" group-title="港澳台",东森新闻美洲
 http://38.64.72.148:80/hls/modn/list/2015/chunklist0.m3u8
-#EXTINF:-1 tvg-name="TVB Plus" group-title="港澳台",TVB Plus
-https://cdn3.indevs.in/stream/tvb/tvbp/
-#EXTINF:-1 tvg-name="无线新闻台" group-title="港澳台",无线新闻台
-https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/476926.m3u8
 #EXTINF:-1 tvg-name="ViuTV" group-title="港澳台",ViuTV
 http://128.14.206.166/pull-f5.flive.douyincdn.com/live/viu6.flv
 #EXTINF:-1 tvg-name="HOY TV (77)" group-title="港澳台",HOY TV (77)
@@ -111,8 +111,6 @@ http://128.14.206.166/pull-f5.flive.douyincdn.com/live/viu.flv
 http://128.14.206.166/pull-f5.flive.douyincdn.com/live/ztxw.flv
 #EXTINF:-1 tvg-name="HOY资讯台" tvg-logo="https://epg.112114.xyz/logo/HOY 資訊台.png" group-title="港澳台",HOY资讯台
 https://cdn.qd.je/163189/hoy78
-#EXTINF:-1 tvg-name="明珠台 (TVB)" tvg-logo="https://ghfast.top/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/TVBPearl.png" group-title="港澳台",明珠台 (TVB)
-http://cdn5.163189.xyz/163189/mzt
 #EXTINF:-1 tvg-name="东森洋片台" group-title="港澳台",东森洋片台
 https://live.catvod.com/live.php?id=ettvwestern
 #EXTINF:-1 tvg-name="HOY TV (77)" group-title="港澳台",HOY TV (77)
