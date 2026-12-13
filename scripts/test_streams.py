@@ -861,7 +861,12 @@ def write_m3u(path, items, kind):
             continue
         seen.add(c["url"])
         logo = c.get("logo") or ""
-        logo_s = f' tvg-logo="{logo}"' if logo.startswith("http") else ""
+        base = logo.rsplit("/", 1)[-1]
+        stem = base.rsplit(".", 1)[0]
+        ok_logo = (logo.startswith("http") and len(stem) >= 2
+                   and re.search(r"[A-Za-z0-9]", stem)
+                   and base.lower().endswith((".png", ".jpg", ".jpeg", ".webp")))
+        logo_s = f' tvg-logo="{logo}"' if ok_logo else ""
         name = c["name"]
         lines.append(f'#EXTINF:-1 tvg-name="{name}"{logo_s} '
                      f'group-title="{GROUPS[c["cat"]]}",{name}')
