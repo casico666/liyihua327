@@ -525,6 +525,8 @@ https://stream.sun0769.com/dgrtv1/mp4tv1_800/index.m3u8
 http://play.kankanlive.com/live/1711956137852982.m3u8
 #EXTINF:-1 tvg-name="南宁影视娱乐" group-title="中国大陆",南宁影视娱乐
 http://hls.nntv.cn/nnlive/YSYL_244.m3u8
+#EXTINF:-1 tvg-name="新唐人亚太台" tvg-logo="https://i.imgur.com/iyFXcDy.png" group-title="港澳台",新唐人亚太台
+https://live.ntdtv.com/aplive200/playlist.m3u8
 #EXTINF:-1 tvg-name="华视新闻" group-title="港澳台",华视新闻
 http://4gtv.cnlive.club/channel/n692bc32c/index.m3u8?q=1782639885837
 #EXTINF:-1 tvg-name="靖天日本台" group-title="港澳台",靖天日本台

@@ -156,6 +156,10 @@ _alias({"卫视中文台", "startv"}, "star_ch", "卫视中文台", "hktw", "台
 _alias({"大爱", "daai"}, "daai", "大爱电视台", "hktw", "台湾")
 _alias({"好消息", "goodtv", "好消息电视台"}, "goodtv", "好消息电视台", "hktw", "台湾")
 _alias({"寰宇新闻", "globalnews"}, "global_news", "寰宇新闻台", "hktw", "台湾")
+# 新唐人亚太台：官方 aplive200 直链（Cavio 2026-12-13 指定）。只认亚太台这一路，
+# 新唐人中国版 / 美东 / 加拿大等是另外的台，不映射到这个名字上。
+_alias({"新唐人亚太台", "新唐人亚太", "新唐人亚太电视台", "ntdtvasiapacific"},
+       "ntd_aptv", "新唐人亚太台", "hktw", "台湾")
 
 # ---- international ----
 _alias({"cnn", "cnn国际", "cnnnews"}, "cnn", "CNN International", "intl", "美国")
@@ -711,7 +715,7 @@ HK_TW_KEEP = {
     "cti_news", "cti", "ebc_news", "ebc_fin", "set_news", "set_tw",
     "ftv_news", "ftv", "ttv", "ctv_tw", "cts", "pts", "pts_news",
     "tvbs_news", "tvbs", "era_news", "ubn_news", "vl_sports", "vl_japan",
-    "yoyo", "star_ch", "daai", "goodtv", "global_news",
+    "yoyo", "star_ch", "daai", "goodtv", "global_news", "ntd_aptv",
 }
 
 VOD_RELAY = ("/huya/", "live.ottiptv.cc/yy", "metshop.top/huya",
@@ -771,6 +775,15 @@ HK_TW_PRIORITY = [
      "keys": ("无线新闻台", "无线新闻", "tvb新闻台"),
      "pick": r"live/wxxw\.flv",
      "fallback": "http://128.14.206.166/pull-f5.flive.douyincdn.com/live/wxxw.flv"},
+    # Cavio 2026-12-13 指定要看「新唐人亚太台」：官方 aplive200 直链写死作第 1 路
+    # （云端实测 200 + 480p H.264 TS 分片可拉）。美东 HD-NY 1080p 是另一套节目表，
+    # 不作本台备用，避免播放器把纽约版当亚太台播；官方源若失效再人工换。
+    {"canon": "ntd_aptv", "name": "新唐人亚太台",
+     "keys": ("新唐人亚太台", "新唐人亚太", "ntdtvasiapacific"),
+     "logo": "https://i.imgur.com/iyFXcDy.png",
+     "fixed": "https://live.ntdtv.com/aplive200/playlist.m3u8",
+     "pick": r"aplive200",
+     "fallback": "https://live.ntdtv.com/aplive200/playlist.m3u8"},
 ]
 
 # 每天 fetch_sources.py 会刷新 src/ 里的 wnhhh 列表；work/wnhhh-fresh.m3u
@@ -828,6 +841,7 @@ def load_priority_streams():
                 backups.append(u)
         out.append({"canon": spec["canon"], "name": spec["name"],
                     "url": primary, "backups": backups, "rank": rank,
+                    "logo": spec.get("logo", ""),
                     "fixed": bool(spec.get("fixed")),
                     "from_list": bool(domestic)})
     return out
@@ -1128,11 +1142,13 @@ def enforce_hk_tw_priority(priority=None):
             final.append({"ext": _extinf(p["name"], GROUPS["hktw"], logo),
                           "url": u, "name": p["name"], "cat": "hktw",
                           "canon": canon})
-    for p in priority:               # 现文件里根本没有这个台：补在最前面
-        if p["canon"] not in done:
-            final.insert(0, {"ext": _extinf(p["name"], GROUPS["hktw"]),
-                             "url": p["url"], "name": p["name"],
-                             "cat": "hktw", "canon": p["canon"]})
+    missing = [p for p in priority if p["canon"] not in done]
+    if missing:                      # 现文件里根本没有这个台：补在「港澳台」分组开头
+        pos = next((i for i, c in enumerate(final) if c["cat"] == "hktw"), len(final))
+        for p in reversed(missing):
+            final.insert(pos, {"ext": _extinf(p["name"], GROUPS["hktw"], p.get("logo", "")),
+                               "url": p["url"], "name": p["name"],
+                               "cat": "hktw", "canon": p["canon"]})
 
     lines_by_cat = defaultdict(int)
     for g in final:

@@ -264,6 +264,7 @@ CCTV-4K 超高清,http://8.134.101.151/cctvnews.php?id=cctv4k
 南宁影视娱乐,http://hls.nntv.cn/nnlive/YSYL_244.m3u8
 
 港澳台,#genre#
+新唐人亚太台,https://live.ntdtv.com/aplive200/playlist.m3u8
 华视新闻,http://4gtv.cnlive.club/channel/n692bc32c/index.m3u8?q=1782639885837
 靖天日本台,http://4gtv.cnlive.club/channel/3f1816f7/index.m3u8?q=1782639885837
 民视第一台,http://4gtv.cnlive.club/channel/nc56ba28/index.m3u8?q=1782639885837
