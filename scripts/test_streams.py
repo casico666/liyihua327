@@ -33,6 +33,7 @@ import asyncio
 import json
 import os
 import re
+import socket
 import sys
 import subprocess
 import time
@@ -645,8 +646,11 @@ async def stage_probe(conc=60, ttfb_limit=2500, limit=None, only=None,
     results = dict(cached)
     counter = {"n": 0, "ok": 0}
     t_start = time.time()
-    connector = aiohttp.TCPConnector(limit=conc * 2, ttl_dns_cache=600,
-                                     force_close=False, enable_cleanup_closed=True)
+    # 本测速机没有 IPv6 出口；对双栈域名（如 iptv.yang-1989.xyz、piccpndali）
+    # 默认会先试 AAAA 并一直挂到超时，把活源误判成 timeout。强制 IPv4。
+    connector = aiohttp.TCPConnector(family=socket.AF_INET, limit=conc * 2,
+                                     ttl_dns_cache=600, force_close=False,
+                                     enable_cleanup_closed=True)
 
     async def one(session, u):
         async with sem:
