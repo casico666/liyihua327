@@ -1,6 +1,8 @@
 #EXTM3U
 #EXTINF:-1 tvg-name="新唐人亚太台" tvg-logo="https://i.imgur.com/iyFXcDy.png" group-title="港澳台",新唐人亚太台
 https://live.ntdtv.com/aplive200/playlist.m3u8
+#EXTINF:-1 tvg-name="新唐人美东" tvg-logo="https://i.imgur.com/iyFXcDy.png" group-title="港澳台",新唐人美东
+https://ntd02.akamaized.net/HD-NY/index.m3u8
 #EXTINF:-1 tvg-name="华视新闻" group-title="港澳台",华视新闻
 http://4gtv.cnlive.club/channel/n692bc32c/index.m3u8?q=1782639885837
 #EXTINF:-1 tvg-name="靖天日本台" group-title="港澳台",靖天日本台

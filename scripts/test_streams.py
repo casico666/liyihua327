@@ -160,6 +160,12 @@ _alias({"寰宇新闻", "globalnews"}, "global_news", "寰宇新闻台", "hktw",
 # 新唐人中国版 / 美东 / 加拿大等是另外的台，不映射到这个名字上。
 _alias({"新唐人亚太台", "新唐人亚太", "新唐人亚太电视台", "ntdtvasiapacific"},
        "ntd_aptv", "新唐人亚太台", "hktw", "台湾")
+# 新唐人美东（纽约版 HD-NY，1080p）：Cavio 2026-12-13 指定单独成台、紧挨亚太台放。
+# 上游 iptv-org 里它的名字是英文「NTD TV (1080p)」(tvg-id NTDTV.us@East)，
+# 上面只认亚太台，所以这里必须单独映射，不能并进 ntd_aptv。
+_alias({"新唐人美东", "新唐人美东台", "新唐人纽约", "ntd tv east", "ntdtv east",
+        "ntdtveast", "ntdtvuseast"},
+       "ntd_east", "新唐人美东", "hktw", "台湾")
 
 # ---- international ----
 _alias({"cnn", "cnn国际", "cnnnews"}, "cnn", "CNN International", "intl", "美国")
@@ -716,6 +722,7 @@ HK_TW_KEEP = {
     "ftv_news", "ftv", "ttv", "ctv_tw", "cts", "pts", "pts_news",
     "tvbs_news", "tvbs", "era_news", "ubn_news", "vl_sports", "vl_japan",
     "yoyo", "star_ch", "daai", "goodtv", "global_news", "ntd_aptv",
+    "ntd_east",
 }
 
 VOD_RELAY = ("/huya/", "live.ottiptv.cc/yy", "metshop.top/huya",
@@ -784,6 +791,15 @@ HK_TW_PRIORITY = [
      "fixed": "https://live.ntdtv.com/aplive200/playlist.m3u8",
      "pick": r"aplive200",
      "fallback": "https://live.ntdtv.com/aplive200/playlist.m3u8"},
+    # Cavio 2026-12-13 17:50 指定「想看 1080p」：新唐人美东（纽约版）单独成台，
+    # 紧挨亚太台的下一条。官方 HD-NY master 里最高一档就是 1920x1080；
+    # fixed 写死、只此一条（不挂备用，避免被换成 360p/720p 的同名流）。
+    {"canon": "ntd_east", "name": "新唐人美东",
+     "keys": ("新唐人美东", "ntd tv east", "ntdtv east"),
+     "logo": "https://i.imgur.com/iyFXcDy.png",
+     "fixed": "https://ntd02.akamaized.net/HD-NY/index.m3u8",
+     "pick": r"HD-NY",
+     "fallback": "https://ntd02.akamaized.net/HD-NY/index.m3u8"},
 ]
 
 # 每天 fetch_sources.py 会刷新 src/ 里的 wnhhh 列表；work/wnhhh-fresh.m3u
@@ -1143,12 +1159,22 @@ def enforce_hk_tw_priority(priority=None):
                           "url": u, "name": p["name"], "cat": "hktw",
                           "canon": canon})
     missing = [p for p in priority if p["canon"] not in done]
-    if missing:                      # 现文件里根本没有这个台：补在「港澳台」分组开头
-        pos = next((i for i, c in enumerate(final) if c["cat"] == "hktw"), len(final))
-        for p in reversed(missing):
-            final.insert(pos, {"ext": _extinf(p["name"], GROUPS["hktw"], p.get("logo", "")),
-                               "url": p["url"], "name": p["name"],
-                               "cat": "hktw", "canon": p["canon"]})
+    order = [p["canon"] for p in priority]
+    for p in missing:                # 现文件里根本没有这个台：补到它该在的位置
+        # 优先紧跟在白名单里前一个「已在成品中」的台后面（美东要挨着亚太台），
+        # 前一个台也没有时退回「港澳台」分组开头。
+        anchor = None
+        for prev in reversed(order[:order.index(p["canon"])]):
+            last = [i for i, c in enumerate(final) if c.get("canon") == prev]
+            if last:
+                anchor = last[-1] + 1
+                break
+        if anchor is None:
+            anchor = next((i for i, c in enumerate(final) if c["cat"] == "hktw"),
+                          len(final))
+        final.insert(anchor, {"ext": _extinf(p["name"], GROUPS["hktw"], p.get("logo", "")),
+                              "url": p["url"], "name": p["name"],
+                              "cat": "hktw", "canon": p["canon"]})
 
     lines_by_cat = defaultdict(int)
     for g in final:
