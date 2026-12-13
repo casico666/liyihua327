@@ -1,0 +1,911 @@
+{
+ "generated_at": "2026-12-13T10:45:13+0800",
+ "reference_feeds": [
+  {
+   "name": "iptvs.hacks.tools（用户 2026-12-13 推荐的全球直播源搜索站）",
+   "note": "页面受 Cloudflare 人机校验保护，脚本侧的 curl 一律 403，浏览器内可直接浏览；分类列表页会给出形如 https://iptv.hacks.tools/domestic/IPv4 直播源/category/<分类>/m3u 的预览地址，真实订阅文件放在 live.hacks.tools。抽查香港分类可见其 #EXTINF 频道名与流并不对应（如 tvg-name=Animax(HK) 却指向 cctv-5），质量参差，因此未并入自动测速，只作人工订阅参考。",
+   "verified_urls": {
+    "站点首页": "https://iptvs.hacks.tools/",
+    "香港频道订阅（页面显示）": "https://live.hacks.tools/tv/ipv4/categories/hong_kong.m3u"
+   },
+   "unverified_pattern": "https://iptv.hacks.tools/domestic/IPv4 直播源/category/<分类名称>/m3u（分类名称取自站点首页的分类标题）"
+  }
+ ],
+ "note": "Upstream IPTV playlist registry. star:true entries are repos Cavio starred on GitHub; iptv-org is the global reference feed.",
+ "source_count": 23,
+ "file_count": 77,
+ "repos": [
+  {
+   "repo": "iptv-org/iptv",
+   "url": "https://github.com/iptv-org/iptv",
+   "starred_by_user": false,
+   "default_branch": "master",
+   "pushed_at": "2026-12-13T00:14:12Z",
+   "stars": 146600,
+   "license": "Unlicense",
+   "archived": false,
+   "files": [
+    {
+     "path": "streams/cn.m3u",
+     "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/cn.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "中国大陆全部频道",
+     "local": "src/iptv-org__iptv__streams_cn.m3u"
+    },
+    {
+     "path": "streams/cn_cctv.m3u",
+     "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/cn_cctv.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "央视",
+     "local": "src/iptv-org__iptv__streams_cn_cctv.m3u"
+    },
+    {
+     "path": "streams/cn_cgtn.m3u",
+     "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/cn_cgtn.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "CGTN 系列",
+     "local": "src/iptv-org__iptv__streams_cn_cgtn.m3u"
+    },
+    {
+     "path": "streams/cn_112114.m3u",
+     "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/cn_112114.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "112114 源",
+     "local": "src/iptv-org__iptv__streams_cn_112114.m3u"
+    },
+    {
+     "path": "streams/hk.m3u",
+     "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/hk.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "香港",
+     "local": "src/iptv-org__iptv__streams_hk.m3u"
+    },
+    {
+     "path": "streams/tw.m3u",
+     "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/tw.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "台湾",
+     "local": "src/iptv-org__iptv__streams_tw.m3u"
+    },
+    {
+     "path": "streams/mo.m3u",
+     "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/mo.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "澳门",
+     "local": "src/iptv-org__iptv__streams_mo.m3u"
+    },
+    {
+     "path": "streams/us.m3u",
+     "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/us.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "美国（CNN/CNBC/Bloomberg…）",
+     "local": "src/iptv-org__iptv__streams_us.m3u"
+    },
+    {
+     "path": "streams/uk.m3u",
+     "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "英国（BBC/Sky…）",
+     "local": "src/iptv-org__iptv__streams_uk.m3u"
+    },
+    {
+     "path": "streams/jp.m3u",
+     "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/jp.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "日本（NHK…）",
+     "local": "src/iptv-org__iptv__streams_jp.m3u"
+    },
+    {
+     "path": "streams/de.m3u",
+     "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/de.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "德国（DW…）",
+     "local": "src/iptv-org__iptv__streams_de.m3u"
+    },
+    {
+     "path": "streams/fr.m3u",
+     "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/fr.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "法国（France24…）",
+     "local": "src/iptv-org__iptv__streams_fr.m3u"
+    },
+    {
+     "path": "streams/qa.m3u",
+     "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/qa.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "卡塔尔（Al Jazeera）",
+     "local": "src/iptv-org__iptv__streams_qa.m3u"
+    },
+    {
+     "path": "streams/kr.m3u",
+     "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/kr.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "韩国（Arirang/KBS…）",
+     "local": "src/iptv-org__iptv__streams_kr.m3u"
+    },
+    {
+     "path": "streams/sg.m3u",
+     "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/sg.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "新加坡（CNA…）",
+     "local": "src/iptv-org__iptv__streams_sg.m3u"
+    },
+    {
+     "path": "streams/ca.m3u",
+     "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/ca.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "加拿大",
+     "local": "src/iptv-org__iptv__streams_ca.m3u"
+    },
+    {
+     "path": "streams/au.m3u",
+     "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/au.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "澳大利亚（ABC…）",
+     "local": "src/iptv-org__iptv__streams_au.m3u"
+    }
+   ]
+  },
+  {
+   "repo": "fanmingming/live",
+   "url": "https://github.com/fanmingming/live",
+   "starred_by_user": true,
+   "default_branch": "main",
+   "pushed_at": "2026-12-13T02:28:57Z",
+   "stars": 29132,
+   "license": "GPL-3.0",
+   "archived": false,
+   "files": [
+    {
+     "path": "tv/m3u/index.m3u",
+     "url": "https://raw.githubusercontent.com/fanmingming/live/main/tv/m3u/index.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "央视+卫视 直连源",
+     "local": "src/fanmingming__live__tv_m3u_index.m3u"
+    },
+    {
+     "path": "tv/m3u/itv.m3u",
+     "url": "https://raw.githubusercontent.com/fanmingming/live/main/tv/m3u/itv.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "运营商 itv 源",
+     "local": "src/fanmingming__live__tv_m3u_itv.m3u"
+    },
+    {
+     "path": "tv/m3u/ipv6.m3u",
+     "url": "https://raw.githubusercontent.com/fanmingming/live/main/tv/m3u/ipv6.m3u",
+     "fmt": "m3u",
+     "stack": "ipv6",
+     "note": "IPv6 央视/卫视",
+     "local": "src/fanmingming__live__tv_m3u_ipv6.m3u"
+    }
+   ]
+  },
+  {
+   "repo": "vbskycn/iptv",
+   "url": "https://github.com/vbskycn/iptv",
+   "starred_by_user": true,
+   "default_branch": "master",
+   "pushed_at": "2026-12-12T22:15:16Z",
+   "stars": 11307,
+   "license": "GPL-3.0",
+   "archived": false,
+   "files": [
+    {
+     "path": "tv/iptv4.txt",
+     "url": "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.txt",
+     "fmt": "txt",
+     "stack": "ipv4",
+     "note": "IPv4 txt",
+     "local": "src/vbskycn__iptv__tv_iptv4.txt"
+    },
+    {
+     "path": "tv/iptv4.m3u",
+     "url": "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "IPv4 m3u",
+     "local": "src/vbskycn__iptv__tv_iptv4.m3u"
+    },
+    {
+     "path": "tv/iptv6.m3u",
+     "url": "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv6.m3u",
+     "fmt": "m3u",
+     "stack": "ipv6",
+     "note": "IPv6 m3u",
+     "local": "src/vbskycn__iptv__tv_iptv6.m3u"
+    }
+   ]
+  },
+  {
+   "repo": "hujingguang/ChinaIPTV",
+   "url": "https://github.com/hujingguang/ChinaIPTV",
+   "starred_by_user": true,
+   "default_branch": "main",
+   "pushed_at": "2026-12-13T02:07:41Z",
+   "stars": 2184,
+   "license": null,
+   "archived": false,
+   "files": [
+    {
+     "path": "Global.m3u8",
+     "url": "https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/Global.m3u8",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "国际频道",
+     "local": "src/hujingguang__ChinaIPTV__Global.m3u8"
+    },
+    {
+     "path": "HongKong.m3u8",
+     "url": "https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/HongKong.m3u8",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "香港",
+     "local": "src/hujingguang__ChinaIPTV__HongKong.m3u8"
+    },
+    {
+     "path": "Macao.m3u8",
+     "url": "https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/Macao.m3u8",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "澳门",
+     "local": "src/hujingguang__ChinaIPTV__Macao.m3u8"
+    },
+    {
+     "path": "TaiWan.m3u8",
+     "url": "https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/TaiWan.m3u8",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "台湾",
+     "local": "src/hujingguang__ChinaIPTV__TaiWan.m3u8"
+    },
+    {
+     "path": "Japan.m3u8",
+     "url": "https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/Japan.m3u8",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "日本",
+     "local": "src/hujingguang__ChinaIPTV__Japan.m3u8"
+    },
+    {
+     "path": "Singapore.m3u8",
+     "url": "https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/Singapore.m3u8",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "新加坡",
+     "local": "src/hujingguang__ChinaIPTV__Singapore.m3u8"
+    },
+    {
+     "path": "Russia.m3u8",
+     "url": "https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/Russia.m3u8",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "俄罗斯",
+     "local": "src/hujingguang__ChinaIPTV__Russia.m3u8"
+    },
+    {
+     "path": "HunanTV_AutoUpdate.m3u8",
+     "url": "https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/HunanTV_AutoUpdate.m3u8",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "湖南",
+     "local": "src/hujingguang__ChinaIPTV__HunanTV_AutoUpdate.m3u8"
+    }
+   ]
+  },
+  {
+   "repo": "wnhhh/iptv-list",
+   "url": "https://github.com/wnhhh/iptv-list",
+   "starred_by_user": true,
+   "default_branch": "main",
+   "pushed_at": "2026-12-13T02:05:31Z",
+   "stars": 9,
+   "license": null,
+   "archived": false,
+   "files": [
+    {
+     "path": "iptv.m3u",
+     "url": "https://raw.githubusercontent.com/wnhhh/iptv-list/main/iptv.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "聚合 m3u",
+     "local": "src/wnhhh__iptv-list__iptv.m3u"
+    },
+    {
+     "path": "iptv.txt",
+     "url": "https://raw.githubusercontent.com/wnhhh/iptv-list/main/iptv.txt",
+     "fmt": "txt",
+     "stack": "ipv4",
+     "note": "聚合 txt",
+     "local": "src/wnhhh__iptv-list__iptv.txt"
+    }
+   ]
+  },
+  {
+   "repo": "cyccdma-jim/cinema-config",
+   "url": "https://github.com/cyccdma-jim/cinema-config",
+   "starred_by_user": true,
+   "default_branch": "main",
+   "pushed_at": "2026-12-13T01:24:19Z",
+   "stars": 1,
+   "license": null,
+   "archived": false,
+   "files": [
+    {
+     "path": "best_sorted.m3u",
+     "url": "https://raw.githubusercontent.com/cyccdma-jim/cinema-config/main/best_sorted.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "TVBox 直播镜像",
+     "local": "src/cyccdma-jim__cinema-config__best_sorted.m3u"
+    },
+    {
+     "path": "assets/js/lf_live.txt",
+     "url": "https://raw.githubusercontent.com/cyccdma-jim/cinema-config/main/assets/js/lf_live.txt",
+     "fmt": "txt",
+     "stack": "ipv4",
+     "note": "lf 直播源",
+     "local": "src/cyccdma-jim__cinema-config__assets_js_lf_live.txt"
+    }
+   ]
+  },
+  {
+   "repo": "dickens0904/crab-tv-live",
+   "url": "https://github.com/dickens0904/crab-tv-live",
+   "starred_by_user": true,
+   "default_branch": "main",
+   "pushed_at": "2026-12-12T18:23:57Z",
+   "stars": 2,
+   "license": null,
+   "archived": false,
+   "files": [
+    {
+     "path": "merged.m3u",
+     "url": "https://raw.githubusercontent.com/dickens0904/crab-tv-live/main/merged.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "蟹老板TV 合并源",
+     "local": "src/dickens0904__crab-tv-live__merged.m3u"
+    },
+    {
+     "path": "fan.txt",
+     "url": "https://raw.githubusercontent.com/dickens0904/crab-tv-live/main/fan.txt",
+     "fmt": "txt",
+     "stack": "ipv4",
+     "note": "番外 txt",
+     "local": "src/dickens0904__crab-tv-live__fan.txt"
+    }
+   ]
+  },
+  {
+   "repo": "Titancar98/hk-iptv",
+   "url": "https://github.com/Titancar98/hk-iptv",
+   "starred_by_user": true,
+   "default_branch": "main",
+   "pushed_at": "2026-12-12T16:18:25Z",
+   "stars": 1,
+   "license": null,
+   "archived": false,
+   "files": [
+    {
+     "path": "hk_full.m3u",
+     "url": "https://raw.githubusercontent.com/Titancar98/hk-iptv/main/hk_full.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "港澳台完整 m3u",
+     "local": "src/Titancar98__hk-iptv__hk_full.m3u"
+    },
+    {
+     "path": "hk_full.txt",
+     "url": "https://raw.githubusercontent.com/Titancar98/hk-iptv/main/hk_full.txt",
+     "fmt": "txt",
+     "stack": "ipv4",
+     "note": "港澳台完整 txt",
+     "local": "src/Titancar98__hk-iptv__hk_full.txt"
+    },
+    {
+     "path": "playlist_full.m3u",
+     "url": "https://raw.githubusercontent.com/Titancar98/hk-iptv/main/playlist_full.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "全量 m3u",
+     "local": "src/Titancar98__hk-iptv__playlist_full.m3u"
+    },
+    {
+     "path": "verified.m3u",
+     "url": "https://raw.githubusercontent.com/Titancar98/hk-iptv/main/verified.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "上游已验证",
+     "local": "src/Titancar98__hk-iptv__verified.m3u"
+    }
+   ]
+  },
+  {
+   "repo": "losaikit0923-cyber/mylist.m3u",
+   "url": "https://github.com/losaikit0923-cyber/mylist.m3u",
+   "starred_by_user": true,
+   "default_branch": "main",
+   "pushed_at": "2026-12-12T21:36:58Z",
+   "stars": 1,
+   "license": null,
+   "archived": false,
+   "files": [
+    {
+     "path": "mylist.m3u",
+     "url": "https://raw.githubusercontent.com/losaikit0923-cyber/mylist.m3u/main/mylist.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "个人列表",
+     "local": "src/losaikit0923-cyber__mylist.m3u__mylist.m3u"
+    },
+    {
+     "path": "hklivetv.m3u",
+     "url": "https://raw.githubusercontent.com/losaikit0923-cyber/mylist.m3u/main/hklivetv.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "香港直播",
+     "local": "src/losaikit0923-cyber__mylist.m3u__hklivetv.m3u"
+    },
+    {
+     "path": "hkdrama.m3u",
+     "url": "https://raw.githubusercontent.com/losaikit0923-cyber/mylist.m3u/main/hkdrama.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "港剧台",
+     "local": "src/losaikit0923-cyber__mylist.m3u__hkdrama.m3u"
+    }
+   ]
+  },
+  {
+   "repo": "will2w/auto-m3u",
+   "url": "https://github.com/will2w/auto-m3u",
+   "starred_by_user": true,
+   "default_branch": "main",
+   "pushed_at": "2026-12-12T05:15:43Z",
+   "stars": 1,
+   "license": null,
+   "archived": false,
+   "files": [
+    {
+     "path": "playlist.m3u",
+     "url": "https://raw.githubusercontent.com/will2w/auto-m3u/main/playlist.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "自动合并",
+     "local": "src/will2w__auto-m3u__playlist.m3u"
+    }
+   ]
+  },
+  {
+   "repo": "yy-niuma/live-tv",
+   "url": "https://github.com/yy-niuma/live-tv",
+   "starred_by_user": true,
+   "default_branch": "main",
+   "pushed_at": "2026-12-12T17:03:29Z",
+   "stars": 8,
+   "license": "MIT",
+   "archived": false,
+   "files": [
+    {
+     "path": "output/all_merged.m3u",
+     "url": "https://raw.githubusercontent.com/yy-niuma/live-tv/main/output/all_merged.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "全量合并",
+     "local": "src/yy-niuma__live-tv__output_all_merged.m3u"
+    },
+    {
+     "path": "output/hk_merged.m3u",
+     "url": "https://raw.githubusercontent.com/yy-niuma/live-tv/main/output/hk_merged.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "港澳台合并",
+     "local": "src/yy-niuma__live-tv__output_hk_merged.m3u"
+    }
+   ]
+  },
+  {
+   "repo": "NotYoungLang/tvbox-live-simple",
+   "url": "https://github.com/NotYoungLang/tvbox-live-simple",
+   "starred_by_user": true,
+   "default_branch": "main",
+   "pushed_at": "2026-12-12T05:43:03Z",
+   "stars": 1,
+   "license": null,
+   "archived": false,
+   "files": [
+    {
+     "path": "live_result.m3u",
+     "url": "https://raw.githubusercontent.com/NotYoungLang/tvbox-live-simple/main/live_result.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "TVBox 精简直播",
+     "local": "src/NotYoungLang__tvbox-live-simple__live_result.m3u"
+    }
+   ]
+  },
+  {
+   "repo": "raymondchanzip-cell/IPTV-Auto-Update",
+   "url": "https://github.com/raymondchanzip-cell/IPTV-Auto-Update",
+   "starred_by_user": true,
+   "default_branch": "main",
+   "pushed_at": "2026-12-12T09:19:30Z",
+   "stars": 2,
+   "license": null,
+   "archived": false,
+   "files": [
+    {
+     "path": "IPTV.m3u",
+     "url": "https://raw.githubusercontent.com/raymondchanzip-cell/IPTV-Auto-Update/main/IPTV.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "6 小时自动更新",
+     "local": "src/raymondchanzip-cell__IPTV-Auto-Update__IPTV.m3u"
+    }
+   ]
+  },
+  {
+   "repo": "tinyproductlab/yimu-m3u-auto",
+   "url": "https://github.com/tinyproductlab/yimu-m3u-auto",
+   "starred_by_user": true,
+   "default_branch": "main",
+   "pushed_at": "2026-12-12T09:40:17Z",
+   "stars": 1,
+   "license": null,
+   "archived": false,
+   "files": [
+    {
+     "path": "out/merged.m3u",
+     "url": "https://raw.githubusercontent.com/tinyproductlab/yimu-m3u-auto/main/out/merged.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "一幕播单合并",
+     "local": "src/tinyproductlab__yimu-m3u-auto__out_merged.m3u"
+    },
+    {
+     "path": "out/site/cctv.m3u",
+     "url": "https://raw.githubusercontent.com/tinyproductlab/yimu-m3u-auto/main/out/site/cctv.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "央视专页",
+     "local": "src/tinyproductlab__yimu-m3u-auto__out_site_cctv.m3u"
+    }
+   ]
+  },
+  {
+   "repo": "kf129378/iptv-playlist",
+   "url": "https://github.com/kf129378/iptv-playlist",
+   "starred_by_user": true,
+   "default_branch": "main",
+   "pushed_at": "2026-12-12T08:20:33Z",
+   "stars": 2,
+   "license": null,
+   "archived": false,
+   "files": [
+    {
+     "path": "4GTV",
+     "url": "https://raw.githubusercontent.com/kf129378/iptv-playlist/main/4GTV",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "4GTV",
+     "local": "src/kf129378__iptv-playlist__4GTV"
+    },
+    {
+     "path": "Hami",
+     "url": "https://raw.githubusercontent.com/kf129378/iptv-playlist/main/Hami",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "Hami Video",
+     "local": "src/kf129378__iptv-playlist__Hami"
+    },
+    {
+     "path": "tvbus",
+     "url": "https://raw.githubusercontent.com/kf129378/iptv-playlist/main/tvbus",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "tvbus",
+     "local": "src/kf129378__iptv-playlist__tvbus"
+    },
+    {
+     "path": "SMT",
+     "url": "https://raw.githubusercontent.com/kf129378/iptv-playlist/main/SMT",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "SMT",
+     "local": "src/kf129378__iptv-playlist__SMT"
+    },
+    {
+     "path": "BlueMountainHotel",
+     "url": "https://raw.githubusercontent.com/kf129378/iptv-playlist/main/BlueMountainHotel",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "BlueMountainHotel",
+     "local": "src/kf129378__iptv-playlist__BlueMountainHotel"
+    },
+    {
+     "path": "TWiz211",
+     "url": "https://raw.githubusercontent.com/kf129378/iptv-playlist/main/TWiz211",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "TWiz211",
+     "local": "src/kf129378__iptv-playlist__TWiz211"
+    }
+   ]
+  },
+  {
+   "repo": "doulinwan/aptv-live",
+   "url": "https://github.com/doulinwan/aptv-live",
+   "starred_by_user": true,
+   "default_branch": "main",
+   "pushed_at": "2026-12-12T11:23:58Z",
+   "stars": 2,
+   "license": null,
+   "archived": false,
+   "files": [
+    {
+     "path": "out/tv.m3u",
+     "url": "https://raw.githubusercontent.com/doulinwan/aptv-live/main/out/tv.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "每日 05:30 重建",
+     "local": "src/doulinwan__aptv-live__out_tv.m3u"
+    },
+    {
+     "path": "out/tv.txt",
+     "url": "https://raw.githubusercontent.com/doulinwan/aptv-live/main/out/tv.txt",
+     "fmt": "txt",
+     "stack": "ipv4",
+     "note": "同上 txt",
+     "local": "src/doulinwan__aptv-live__out_tv.txt"
+    },
+    {
+     "path": "out/verified.m3u",
+     "url": "https://raw.githubusercontent.com/doulinwan/aptv-live/main/out/verified.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "上游已验证",
+     "local": "src/doulinwan__aptv-live__out_verified.m3u"
+    }
+   ]
+  },
+  {
+   "repo": "best-fan/iptv-sources",
+   "url": "https://github.com/best-fan/iptv-sources",
+   "starred_by_user": true,
+   "default_branch": "main",
+   "pushed_at": "2026-12-12T21:37:33Z",
+   "stars": 1154,
+   "license": null,
+   "archived": false,
+   "files": [
+    {
+     "path": "cn_all.m3u8",
+     "url": "https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_all.m3u8",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "中国全部",
+     "local": "src/best-fan__iptv-sources__cn_all.m3u8"
+    },
+    {
+     "path": "cn_cctv.m3u8",
+     "url": "https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_cctv.m3u8",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "央视",
+     "local": "src/best-fan__iptv-sources__cn_cctv.m3u8"
+    },
+    {
+     "path": "cn_province.m3u8",
+     "url": "https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_province.m3u8",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "地方台",
+     "local": "src/best-fan__iptv-sources__cn_province.m3u8"
+    }
+   ]
+  },
+  {
+   "repo": "CCSH/IPTV",
+   "url": "https://github.com/CCSH/IPTV",
+   "starred_by_user": true,
+   "default_branch": "main",
+   "pushed_at": "2026-12-13T02:10:58Z",
+   "stars": 609,
+   "license": "MIT",
+   "archived": false,
+   "files": [
+    {
+     "path": "live.m3u",
+     "url": "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "自动采集测速",
+     "local": "src/CCSH__IPTV__live.m3u"
+    },
+    {
+     "path": "live.txt",
+     "url": "https://raw.githubusercontent.com/CCSH/IPTV/main/live.txt",
+     "fmt": "txt",
+     "stack": "ipv4",
+     "note": "同上 txt",
+     "local": "src/CCSH__IPTV__live.txt"
+    }
+   ]
+  },
+  {
+   "repo": "kakaxi-1/IPTV",
+   "url": "https://github.com/kakaxi-1/IPTV",
+   "starred_by_user": true,
+   "default_branch": "main",
+   "pushed_at": "2026-12-13T02:23:35Z",
+   "stars": 541,
+   "license": null,
+   "archived": false,
+   "files": [
+    {
+     "path": "iptv.txt",
+     "url": "https://raw.githubusercontent.com/kakaxi-1/IPTV/main/iptv.txt",
+     "fmt": "txt",
+     "stack": "ipv4",
+     "note": "神源收集站",
+     "local": "src/kakaxi-1__IPTV__iptv.txt"
+    },
+    {
+     "path": "ipv4.txt",
+     "url": "https://raw.githubusercontent.com/kakaxi-1/IPTV/main/ipv4.txt",
+     "fmt": "txt",
+     "stack": "ipv4",
+     "note": "IPv4",
+     "local": "src/kakaxi-1__IPTV__ipv4.txt"
+    },
+    {
+     "path": "ipv6.m3u",
+     "url": "https://raw.githubusercontent.com/kakaxi-1/IPTV/main/ipv6.m3u",
+     "fmt": "m3u",
+     "stack": "ipv6",
+     "note": "IPv6",
+     "local": "src/kakaxi-1__IPTV__ipv6.m3u"
+    }
+   ]
+  },
+  {
+   "repo": "kimwang1978/collect-txt",
+   "url": "https://github.com/kimwang1978/collect-txt",
+   "starred_by_user": true,
+   "default_branch": "main",
+   "pushed_at": "2026-12-12T12:32:53Z",
+   "stars": 1993,
+   "license": null,
+   "archived": false,
+   "files": [
+    {
+     "path": "bbxx365_lite.m3u",
+     "url": "https://raw.githubusercontent.com/kimwang1978/collect-txt/main/bbxx365_lite.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "每日清洗合集（精简）",
+     "local": "src/kimwang1978__collect-txt__bbxx365_lite.m3u"
+    }
+   ]
+  },
+  {
+   "repo": "svefnz/IPTVN",
+   "url": "https://github.com/svefnz/IPTVN",
+   "starred_by_user": true,
+   "default_branch": "Files",
+   "pushed_at": "2026-12-12T19:54:09Z",
+   "stars": 162,
+   "license": null,
+   "archived": false,
+   "files": [
+    {
+     "path": "IPV4.m3u",
+     "url": "https://raw.githubusercontent.com/svefnz/IPTVN/Files/IPV4.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "IPv4",
+     "local": "src/svefnz__IPTVN__IPV4.m3u"
+    },
+    {
+     "path": "CCTV-IPV4.m3u",
+     "url": "https://raw.githubusercontent.com/svefnz/IPTVN/Files/CCTV-IPV4.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "央视 IPv4",
+     "local": "src/svefnz__IPTVN__CCTV-IPV4.m3u"
+    },
+    {
+     "path": "phoenix.m3u",
+     "url": "https://raw.githubusercontent.com/svefnz/IPTVN/Files/phoenix.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "凤凰",
+     "local": "src/svefnz__IPTVN__phoenix.m3u"
+    }
+   ]
+  },
+  {
+   "repo": "suxuang/myIPTV",
+   "url": "https://github.com/suxuang/myIPTV",
+   "starred_by_user": true,
+   "default_branch": "main",
+   "pushed_at": "2026-12-10T01:16:35Z",
+   "stars": 5164,
+   "license": null,
+   "archived": false,
+   "files": [
+    {
+     "path": "ipv4.m3u",
+     "url": "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "典藏版 IPv4",
+     "local": "src/suxuang__myIPTV__ipv4.m3u"
+    },
+    {
+     "path": "榴芒电视.txt",
+     "url": "https://raw.githubusercontent.com/suxuang/myIPTV/main/%E6%A6%B4%E8%8A%92%E7%94%B5%E8%A7%86.txt",
+     "fmt": "txt",
+     "stack": "ipv4",
+     "note": "榴芒电视",
+     "local": "src/suxuang__myIPTV__榴芒电视.txt"
+    },
+    {
+     "path": "移动IPTV.m3u",
+     "url": "https://raw.githubusercontent.com/suxuang/myIPTV/main/%E7%A7%BB%E5%8A%A8IPTV.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "移动 IPTV",
+     "local": "src/suxuang__myIPTV__移动IPTV.m3u"
+    }
+   ]
+  },
+  {
+   "repo": "Metruee/IPTV4self",
+   "url": "https://github.com/Metruee/IPTV4self",
+   "starred_by_user": true,
+   "default_branch": "main",
+   "pushed_at": "2026-12-13T02:11:50Z",
+   "stars": 1,
+   "license": null,
+   "archived": false,
+   "files": [
+    {
+     "path": "output/cn.m3u",
+     "url": "https://raw.githubusercontent.com/Metruee/IPTV4self/main/output/cn.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "自测央视/卫视",
+     "local": "src/Metruee__IPTV4self__output_cn.m3u"
+    },
+    {
+     "path": "output/iptv.m3u",
+     "url": "https://raw.githubusercontent.com/Metruee/IPTV4self/main/output/iptv.m3u",
+     "fmt": "m3u",
+     "stack": "ipv4",
+     "note": "全量含国际",
+     "local": "src/Metruee__IPTV4self__output_iptv.m3u"
+    }
+   ]
+  }
+ ]
+}

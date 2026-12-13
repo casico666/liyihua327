@@ -1,0 +1,937 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+IPTV live-source collector, prober and playlist builder.
+
+Stages
+------
+  fetch  : download every upstream playlist in SOURCES into ../src/
+  probe  : parse all local playlists, de-duplicate URLs, then probe each URL
+           concurrently (status code, TTFB, whether the payload is a real HLS
+           playlist / real media bytes rather than an HTML error page), and for
+           HLS also resolve the variant playlist down to the first media segment.
+           Results are written incrementally to ../work/results.json so the run
+           is resumable.
+  build  : from results, keep the sources that actually work and are fast,
+           canonicalise channel names, pick the best线路 per channel, and write
+           the dist/ playlists (m3u + txt + README).
+
+Usage
+-----
+    python3 scripts/test_streams.py --stage all
+    python3 scripts/test_streams.py --stage probe --conc 150 --ttfb 2500
+    python3 scripts/test_streams.py --stage build
+
+Notes
+-----
+The probe is run from a cloud host (see README) — it filters dead links and slow
+hosts, it does not reproduce a mainland-China home connection.
+"""
+
+import argparse
+import asyncio
+import json
+import os
+import re
+import sys
+import subprocess
+import time
+from collections import defaultdict
+from urllib.parse import urljoin, urlparse
+
+import aiohttp
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "src")
+WORK = os.path.join(ROOT, "work")
+DIST = os.path.join(ROOT, "dist")
+
+# ---------------------------------------------------------------------------
+# upstream playlists: read from sources.json (see scripts/fetch_sources.py)
+# ---------------------------------------------------------------------------
+REGISTRY = os.path.join(ROOT, "sources.json")
+
+
+def load_registry():
+    with open(REGISTRY, encoding="utf-8") as f:
+        return json.load(f)["repos"]
+
+# ---------------------------------------------------------------------------
+# channel canonicalisation
+# ---------------------------------------------------------------------------
+# value = (canonical id, display name, category, sub-group)
+ALIASES = {}
+
+
+def _alias(ids, canon, display, cat, sub):
+    for i in ids:
+        ALIASES[i] = (canon, display, cat, sub)
+
+
+# ---- CCTV / 央视 ----
+for n in range(1, 18):
+    _alias({f"cctv{n}", f"cctv-{n}", f"cctv{n}综合" if n == 1 else f"cctv{n}"},
+           f"cctv{n}", f"CCTV-{n}", "cn", "央视")
+_alias({"cctv5+", "cctv5plus", "cctv5+"}, "cctv5p", "CCTV-5+ 体育赛事", "cn", "央视")
+_alias({"cctv4k", "cctv-4k"}, "cctv4k", "CCTV-4K 超高清", "cn", "央视")
+_alias({"cctv8k"}, "cctv8k", "CCTV-8K", "cn", "央视")
+_alias({"cctv16", "cctv16奥林匹克"}, "cctv16", "CCTV-16 奥林匹克", "cn", "央视")
+_alias({"cgtn", "cgtn英语", "cgtn主频道"}, "cgtn", "CGTN", "intl", "中国国际")
+_alias({"cgtn纪录", "cgtndocumentary"}, "cgtn_doc", "CGTN 纪录", "intl", "中国国际")
+_alias({"cgtn法语", "cgtnfrancais"}, "cgtn_fr", "CGTN 法语", "intl", "中国国际")
+_alias({"cgtn西语", "cgtnespanol"}, "cgtn_es", "CGTN 西语", "intl", "中国国际")
+_alias({"cgtn俄语", "cgtnrussian"}, "cgtn_ru", "CGTN 俄语", "intl", "中国国际")
+_alias({"cgtn阿语", "cgtnarabic"}, "cgtn_ar", "CGTN 阿语", "intl", "中国国际")
+
+# ---- 卫视 ----
+SATELLITE = {
+    "湖南卫视": ("hunan", "湖南卫视"), "浙江卫视": ("zhejiang", "浙江卫视"),
+    "江苏卫视": ("jiangsu", "江苏卫视"), "东方卫视": ("dragon", "东方卫视"),
+    "北京卫视": ("beijing", "北京卫视"), "深圳卫视": ("shenzhen", "深圳卫视"),
+    "广东卫视": ("guangdong", "广东卫视"), "天津卫视": ("tianjin", "天津卫视"),
+    "山东卫视": ("shandong", "山东卫视"), "安徽卫视": ("anhui", "安徽卫视"),
+    "湖北卫视": ("hubei", "湖北卫视"), "四川卫视": ("sichuan", "四川卫视"),
+    "河南卫视": ("henan", "河南卫视"), "河北卫视": ("hebei", "河北卫视"),
+    "江西卫视": ("jiangxi", "江西卫视"), "辽宁卫视": ("liaoning", "辽宁卫视"),
+    "黑龙江卫视": ("heilongjiang", "黑龙江卫视"), "吉林卫视": ("jilin", "吉林卫视"),
+    "陕西卫视": ("shaanxi", "陕西卫视"), "山西卫视": ("shanxi", "山西卫视"),
+    "广西卫视": ("guangxi", "广西卫视"), "云南卫视": ("yunnan", "云南卫视"),
+    "贵州卫视": ("guizhou", "贵州卫视"), "甘肃卫视": ("gansu", "甘肃卫视"),
+    "青海卫视": ("qinghai", "青海卫视"), "宁夏卫视": ("ningxia", "宁夏卫视"),
+    "新疆卫视": ("xinjiang", "新疆卫视"), "西藏卫视": ("tibet", "西藏卫视"),
+    "内蒙古卫视": ("neimenggu", "内蒙古卫视"), "海南卫视": ("hainan", "海南卫视"),
+    "东南卫视": ("southeast", "东南卫视"), "重庆卫视": ("chongqing", "重庆卫视"),
+    "厦门卫视": ("xiamen", "厦门卫视"), "海峡卫视": ("haixia", "海峡卫视"),
+    "兵团卫视": ("bingtuan", "兵团卫视"), "延边卫视": ("yanbian", "延边卫视"),
+    "农林卫视": ("nonglin", "农林卫视"), "三沙卫视": ("sansha", "三沙卫视"),
+    "康巴卫视": ("kangba", "康巴卫视"), "安多卫视": ("anduo", "安多卫视"),
+    "南方卫视": ("nanfang", "南方卫视"), "嘉佳卡通": ("jiajia", "嘉佳卡通"),
+    "金鹰卡通": ("jinying", "金鹰卡通"), "卡酷少儿": ("kaku", "卡酷少儿"),
+    "优漫卡通": ("youman", "优漫卡通"), "哈哈炫动": ("haha", "哈哈炫动"),
+    "山东教育卫视": ("sdjy", "山东教育卫视"),
+}
+for k, (cid, disp) in SATELLITE.items():
+    _alias({k, k.replace("卫视", ""), k.replace("卫视", "tv")}, cid, disp, "cn", "卫视")
+
+# ---- 港澳台 ----
+_alias({"翡翠台", "jade", "tvbjade", "无线翡翠台"}, "tvb_jade", "翡翠台 (TVB)", "hktw", "香港")
+_alias({"明珠台", "pearl", "tvbpearl", "无线明珠台"}, "tvb_pearl", "明珠台 (TVB)", "hktw", "香港")
+_alias({"无线新闻台", "tvb新闻台", "tvbnews", "无线新闻"}, "tvb_news", "无线新闻台", "hktw", "香港")
+_alias({"无线财经资讯台", "tvbfinance", "无线财经"}, "tvb_finance", "无线财经资讯台", "hktw", "香港")
+_alias({"tvbplus", "tvbplus明珠"}, "tvb_plus", "TVB Plus", "hktw", "香港")
+_alias({"凤凰卫视中文台", "凤凰中文", "phoenixtv", "凤凰卫视"}, "phoenix_cn", "凤凰卫视中文台", "hktw", "香港")
+_alias({"凤凰卫视资讯台", "凤凰资讯", "phoenixinfo"}, "phoenix_info", "凤凰卫视资讯台", "hktw", "香港")
+_alias({"凤凰卫视香港台", "凤凰香港", "phoenixhk"}, "phoenix_hk", "凤凰卫视香港台", "hktw", "香港")
+_alias({"viutv", "viu tv", "viutv99"}, "viutv", "ViuTV", "hktw", "香港")
+_alias({"viutv6", "viutv6台"}, "viutv6", "ViuTVsix", "hktw", "香港")
+_alias({"hoytv", "hoy77", "香港开电视", "开电视"}, "hoy", "HOY TV (77)", "hktw", "香港")
+_alias({"hoyi", "hoy76", "hoyinfotainment"}, "hoy_i", "HOY IBC (76)", "hktw", "香港")
+_alias({"rthk31", "港台31"}, "rthk31", "RTHK 31", "hktw", "香港")
+_alias({"rthk32", "港台32"}, "rthk32", "RTHK 32", "hktw", "香港")
+_alias({"rthk33", "港台33"}, "rthk33", "RTHK 33", "hktw", "香港")
+_alias({"rthk34", "港台34"}, "rthk34", "RTHK 34", "hktw", "香港")
+_alias({"澳视澳门", "澳门澳视", "tdm", "澳视"}, "tdm", "澳视澳门", "hktw", "澳门")
+_alias({"澳门莲花", "莲花卫视", "lotus"}, "lotus", "澳门莲花卫视", "hktw", "澳门")
+_alias({"中天新闻", "ctinews", "中天新闻台"}, "cti_news", "中天新闻台", "hktw", "台湾")
+_alias({"中天综合", "cti"}, "cti", "中天综合台", "hktw", "台湾")
+_alias({"东森新闻", "ebcnews"}, "ebc_news", "东森新闻台", "hktw", "台湾")
+_alias({"东森财经", "ebcfinance"}, "ebc_fin", "东森财经新闻台", "hktw", "台湾")
+_alias({"三立新闻", "setnews"}, "set_news", "三立新闻台", "hktw", "台湾")
+_alias({"三立台湾", "settaiwan"}, "set_tw", "三立台湾台", "hktw", "台湾")
+_alias({"民视新闻", "ftvnews"}, "ftv_news", "民视新闻台", "hktw", "台湾")
+_alias({"民视", "ftv", "民视无线"}, "ftv", "民视无线台", "hktw", "台湾")
+_alias({"台视", "ttv"}, "ttv", "台视", "hktw", "台湾")
+_alias({"中视", "ctv"}, "ctv_tw", "中视", "hktw", "台湾")
+_alias({"华视", "cts"}, "cts", "华视", "hktw", "台湾")
+_alias({"公视", "pts", "公视主频"}, "pts", "公视", "hktw", "台湾")
+_alias({"公视新闻", "ptsnews"}, "pts_news", "公视新闻", "hktw", "台湾")
+_alias({"tvbs新闻", "tvbsnews"}, "tvbs_news", "TVBS 新闻台", "hktw", "台湾")
+_alias({"tvbs", "tvbs欢乐台"}, "tvbs", "TVBS 欢乐台", "hktw", "台湾")
+_alias({"年代新闻", "eranews"}, "era_news", "年代新闻台", "hktw", "台湾")
+_alias({"非凡新闻", "ubnnews"}, "ubn_news", "非凡新闻台", "hktw", "台湾")
+_alias({"纬来体育", "vlsports"}, "vl_sports", "纬来体育台", "hktw", "台湾")
+_alias({"纬来日本", "vljapan"}, "vl_japan", "纬来日本台", "hktw", "台湾")
+_alias({"东森幼幼", "yoyo"}, "yoyo", "东森幼幼台", "hktw", "台湾")
+_alias({"卫视中文台", "startv"}, "star_ch", "卫视中文台", "hktw", "台湾")
+_alias({"大爱", "daai"}, "daai", "大爱电视台", "hktw", "台湾")
+_alias({"好消息", "goodtv", "好消息电视台"}, "goodtv", "好消息电视台", "hktw", "台湾")
+_alias({"寰宇新闻", "globalnews"}, "global_news", "寰宇新闻台", "hktw", "台湾")
+
+# ---- international ----
+_alias({"cnn", "cnn国际", "cnnnews"}, "cnn", "CNN International", "intl", "美国")
+_alias({"cnnheadline", "cnn头条"}, "cnn_hl", "CNN Headline News", "intl", "美国")
+_alias({"bloomberg", "bloombergtv", "彭博"}, "bloomberg", "Bloomberg TV", "intl", "美国")
+_alias({"cnbc", "cnbc美国"}, "cnbc", "CNBC", "intl", "美国")
+_alias({"cnbcasia", "cnbcasia"}, "cnbc_asia", "CNBC Asia", "intl", "新加坡")
+_alias({"foxnews", "fox news"}, "fox_news", "Fox News", "intl", "美国")
+_alias({"msnbc"}, "msnbc", "MSNBC", "intl", "美国")
+_alias({"nbcnewsnow", "nbc news now"}, "nbc_news", "NBC News NOW", "intl", "美国")
+_alias({"abcnews", "abc news live", "abcnews美国"}, "abc_news", "ABC News Live", "intl", "美国")
+_alias({"cbsnews", "cbs news"}, "cbs_news", "CBS News", "intl", "美国")
+_alias({"bbcnews", "bbcworldnews", "bbc世界新闻", "bbcnews台"}, "bbc_news", "BBC News", "intl", "英国")
+_alias({"bbcone", "bbc1"}, "bbc_one", "BBC One", "intl", "英国")
+_alias({"bbctwo", "bbc2"}, "bbc_two", "BBC Two", "intl", "英国")
+_alias({"bbcworldservice", "bbc world service"}, "bbc_ws", "BBC World Service", "intl", "英国")
+_alias({"skynews", "sky news"}, "sky_news", "Sky News", "intl", "英国")
+_alias({"nhk", "nhkworld", "nhkworldjapan", "nhk国际"}, "nhk_world", "NHK World-Japan", "intl", "日本")
+_alias({"nhk综合", "nhkg"}, "nhk_g", "NHK 综合", "intl", "日本")
+_alias({"voa", "voatv", "voanews", "美国之音"}, "voa", "VOA", "intl", "美国")
+_alias({"dwnews", "dwenglishnews"}, "dw", "DW English", "intl", "德国")
+_alias({"cnninternational", "cnninternationalnorthamerica"}, "cnn", "CNN International", "intl", "美国")
+_alias({"bbcnewschannel", "bbcnews24"}, "bbc_news", "BBC News", "intl", "英国")
+_alias({"france24english", "france24en"}, "france24", "France 24 English", "intl", "法国")
+_alias({"aljazeeraenglish", "ajeenglish"}, "aje", "Al Jazeera English", "intl", "卡塔尔")
+_alias({"dw", "dwenglish", "德国之声"}, "dw", "DW English", "intl", "德国")
+_alias({"aljazeera", "aljazeeraenglish", "半岛"}, "aje", "Al Jazeera English", "intl", "卡塔尔")
+_alias({"france24", "france24english"}, "france24", "France 24 English", "intl", "法国")
+_alias({"euronews", "euronewsenglish"}, "euronews", "Euronews", "intl", "欧洲")
+_alias({"trtworld", "trt"}, "trt", "TRT World", "intl", "土耳其")
+_alias({"rt", "russia today"}, "rt", "RT", "intl", "俄罗斯")
+_alias({"cna", "channelnewsasia"}, "cna", "CNA (Channel NewsAsia)", "intl", "新加坡")
+_alias({"abcnews24", "abc australia", "abcnews澳大利亚"}, "abc_au", "ABC News 24 (AU)", "intl", "澳大利亚")
+_alias({"sbs", "sbs世界"}, "sbs", "SBS World", "intl", "澳大利亚")
+_alias({"tv5monde", "tv5"}, "tv5", "TV5Monde", "intl", "法国")
+_alias({"arirang", "阿里郎"}, "arirang", "Arirang TV", "intl", "韩国")
+_alias({"kbs world", "kbsworld"}, "kbs_world", "KBS World", "intl", "韩国")
+_alias({"凤凰北美"}, "phoenix_us", "凤凰卫视美洲台", "intl", "香港")
+_alias({"tvbanywhere", "tvb anywhere"}, "tvb_anywhere", "TVB Anywhere", "hktw", "香港")
+
+INTL_KEYWORDS = [
+    "cnn", "bbc", "nhk", "bloomberg", "al jazeera", "aljazeera", "dw ", "deutsche welle",
+    "france24", "france 24", "cnbc", "sky news", "euronews", "msnbc", "fox news",
+    "abc news", "cbs", "nbc", "trt", "rt ", "cna", "channel newsasia", "arirang",
+    "kbs", "tv5", "cgtn", "abc australia", "sbs", "france", "italia", "rai",
+]
+HK_TW_KEYWORDS = [
+    "翡翠", "明珠", "无线", "tvb", "香港", "港台", "澳门", "澳视", "澳視", "莲花", "蓮花",
+    "台湾", "台灣", "中天", "东森", "東森", "三立", "民视", "民視", "台视", "台視",
+    "华视", "華視", "中视", "中視", "公视", "公視", "tvbs", "非凡", "年代", "纬来",
+    "緯來", "寰宇", "八大", "龙华", "龍華", "凤凰", "鳳凰", "hoy", "viutv", "rthk",
+    "开电视", "開電視", "大爱", "大愛", "好消息", "东亚", "東亞", "龙祥", "龍祥",
+    "靖天", "星卫", "星衛", "高点", "高點", "镜电视", "鏡電視", "客家", "原民",
+]
+CN_KEYWORDS = [
+    "cctv", "央视", "央視", "卫视", "衛視", "cgtn", "湖南", "浙江", "江苏", "江蘇",
+    "东方", "東方", "北京", "广东", "廣東", "深圳", "山东", "山東", "安徽", "湖北",
+    "四川", "河南", "河北", "江西", "辽宁", "遼寧", "黑龙江", "黑龍江", "吉林", "陕西",
+    "陝西", "山西", "广西", "廣西", "云南", "雲南", "贵州", "貴州", "甘肃", "甘肅",
+    "青海", "宁夏", "寧夏", "新疆", "西藏", "内蒙古", "內蒙古", "海南", "东南", "東南",
+    "重庆", "重慶", "厦门", "廈門", "海峡", "海峽", "兵团", "兵團", "延边", "延邊",
+    "农林", "農林", "三沙", "康巴", "安多", "南方", "嘉佳", "金鹰", "金鷹", "卡酷",
+    "优漫", "優漫", "哈哈", "chc", "cctv", "中国", "中國", "记录", "紀錄",
+]
+
+ENGLISH_CN = {
+    "anhuitv": "anhui", "beijingtv": "beijing", "brtv": "beijing",
+    "chongqingtv": "chongqing", "cqtv": "chongqing", "fujiantv": "fujian",
+    "gansutv": "gansu", "guangdongtv": "guangdong", "gdtv": "guangdong",
+    "guangxitv": "guangxi", "guizhoutv": "guizhou", "hainantv": "hainan",
+    "hebeitv": "hebei", "heilongjiangtv": "heilongjiang", "henantv": "henan",
+    "hubeitv": "hubei", "hunantv": "hunan", "jiangsuchtv": "jiangsu",
+    "jiangtv": "jiangxi", "jiangxitv": "jiangxi", "jilintv": "jilin",
+    "liaoningtv": "liaoning", "neimongoltv": "neimenggu",
+    "innermongoliatv": "neimenggu", "ningxiatv": "ningxia",
+    "qinghaitv": "qinghai", "shaanxitv": "shaanxi", "shandongtv": "shandong",
+    "shanghaitv": "dragon", "dragontv": "dragon", "shanxitv": "shanxi",
+    "sichuantv": "sichuan", "tianjintv": "tianjin", "tibettv": "tibet",
+    "xizangtv": "tibet", "xinjiangtv": "xinjiang", "yunnantv": "yunnan",
+    "zhejiangtv": "zhejiang", "shenzhentv": "shenzhen",
+    "southeasttv": "southeast", "haixiatv": "haixia",
+    "dragontvinternational": "dragon", "cctv4k超高清": "cctv4k",
+}
+
+NOISE_RE = re.compile(r"\[[^\]]*\]")
+QUALITY_RE = re.compile(r"(?i)(\d{3,4}[pi]\b|\b4k\b|\b8k\b|\buhd\b|\bhd\b|\bsd\b|\bfhd\b|hevc|h\.?265|h\.?264)")
+QUALITY_TAIL = re.compile(
+    r"(?i)(1080p|720p|576p|480p|2160p|4k|8k|uhd|fhd|hd|sd|hq|"
+    r"高清|超清|蓝光|藍光|标清|標清|高清版|超高清)$")
+
+
+def norm(name: str) -> str:
+    """normalise a channel name for alias lookup"""
+    s = name.lower()
+    s = s.replace("＋", "+").replace("（", "(").replace("）", ")")
+    s = re.sub(r"\(.*?\)", "", s)
+    s = re.sub(r"\[.*?\]", "", s)
+    s = re.sub(r"[\s_\-·•\.\,，、\|/]+", "", s)
+    s = re.sub(r"(高清|超清|蓝光|藍光|标清|標清|备用|備用|测试|測試)$", "", s)
+    return s.strip()
+
+
+CANON = {}
+for _v in ALIASES.values():
+    CANON.setdefault(_v[0], _v)
+
+
+def _lookup(n: str):
+    """exact alias, then strip quality suffixes, then longest-prefix match"""
+    if n in ALIASES:
+        return ALIASES[n]
+    if n in ENGLISH_CN:
+        return CANON.get(ENGLISH_CN[n])
+    cand = n
+    for _ in range(3):
+        m = QUALITY_TAIL.sub("", cand)
+        if m == cand:
+            break
+        cand = m
+        if cand in ALIASES:
+            return ALIASES[cand]
+        if cand in ENGLISH_CN:
+            return CANON.get(ENGLISH_CN[cand])
+    for k, v in ALIASES.items():
+        if len(k) >= 5 and n.startswith(k):
+            return v
+    return None
+
+
+def file_hint(repo: str, path: str):
+    """category implied by the upstream file when the channel name is unknown"""
+    p, r = path.lower(), repo.lower()
+    if repo == "iptv-org/iptv":
+        code = path.rsplit("/", 1)[-1].split(".")[0]
+        if code in ("hk", "tw", "mo"):
+            return "hktw"
+        if code.startswith("cn"):
+            return "cn"
+        return "intl"
+    if r == "kf129378/iptv-playlist":
+        return "hktw"
+    if r == "titancar98/hk-iptv" and p.startswith("hk_"):
+        return "hktw"
+    if r == "losaikit0923-cyber/mylist.m3u" and p.startswith("hk"):
+        return "hktw"
+    if any(k in p for k in ("hongkong", "macao", "taiwan")):
+        return "hktw"
+    if any(k in p for k in ("global", "japan", "singapore", "russia")):
+        return "intl"
+    return "cn"
+
+
+def classify(name: str, url: str, repo: str = "", path: str = ""):
+    """-> (canon_id, display, category, subgroup)"""
+    raw = name.strip()
+    clean = NOISE_RE.sub("", raw).strip()
+    n = norm(clean)
+    hit = _lookup(n)
+    if hit:
+        return hit
+    low = clean.lower()
+    if any(k in low for k in HK_TW_KEYWORDS):
+        return (f"x_{n}", clean, "hktw", "港澳台")
+    if any(k in low for k in INTL_KEYWORDS):
+        return (f"x_{n}", clean, "intl", "国际")
+    if any(k in clean for k in CN_KEYWORDS):
+        return (f"x_{n}", clean, "cn", "地方台")
+    hint = file_hint(repo, path) if repo else None
+    if hint == "cn" and not re.search(r"[\u4e00-\u9fff]", clean):
+        # an ASCII-only name in a mixed playlist is almost always a foreign feed
+        hint = "intl"
+    if hint and n:
+        sub = {"cn": "地方台", "hktw": "港澳台", "intl": "国际"}[hint]
+        return (f"y_{hint}_{n}", clean, hint, sub)
+    return (None, clean, None, None)  # unclassified -> dropped from dist
+
+
+# ---------------------------------------------------------------------------
+# playlist parsing
+# ---------------------------------------------------------------------------
+def parse_m3u(text: str):
+    """yield (name, group, url, logo, source_attrs)"""
+    out = []
+    attrs = {}
+    name = ""
+    group = ""
+    logo = ""
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if line.startswith("#EXTINF"):
+            name = line.split(",", 1)[1].strip() if "," in line else ""
+            g = re.search(r'group-title="([^"]*)"', line)
+            group = g.group(1) if g else ""
+            l = re.search(r'tvg-logo="([^"]*)"', line)
+            logo = l.group(1) if l else ""
+        elif line.startswith("#"):
+            continue
+        elif name:
+            out.append((name, group, line, logo))
+            name = ""
+    return out
+
+
+def parse_txt(text: str):
+    """TVBox .txt : '分组,#genre#' followed by 'name,url'"""
+    out = []
+    group = ""
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.endswith(",#genre#"):
+            group = line[:-8]
+            continue
+        if "," in line:
+            name, url = line.split(",", 1)
+            if url.startswith("http"):
+                out.append((name.strip(), group, url.strip(), ""))
+    return out
+
+
+def load_entries():
+    entries = []
+    meta = {}
+    for repo in load_registry():
+        for f in repo["files"]:
+            local = os.path.join(ROOT, f["local"])
+            if not os.path.exists(local):
+                continue
+            with open(local, "r", encoding="utf-8", errors="ignore") as fh:
+                text = fh.read()
+            rows = parse_txt(text) if f.get("fmt") == "txt" else parse_m3u(text)
+            meta[f["local"]] = {"repo": repo["repo"], "path": f["path"],
+                                "url": f["url"], "stack": f.get("stack", "ipv4"),
+                                "count": len(rows)}
+            for name, group, u, logo in rows:
+                entries.append({"name": name, "group": group, "url": u,
+                                "logo": logo, "repo": repo["repo"],
+                                "src": f["path"], "stack": f.get("stack", "ipv4")})
+    return entries, meta
+
+
+# ---------------------------------------------------------------------------
+# probing
+# ---------------------------------------------------------------------------
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
+HDRS = {"User-Agent": UA, "Accept": "*/*"}
+HTML_MARKERS = (b"<!doctype", b"<html", b"<head", b"<?xml", b"{\"", b"error")
+
+
+def _is_playlist(b: bytes) -> bool:
+    return b.lstrip()[:12].upper().startswith(b"#EXTM3U") or b"#EXTM3U" in b[:512]
+
+
+def _looks_html(b: bytes, ctype: str) -> bool:
+    if "html" in (ctype or "").lower():
+        return True
+    head = b[:400].lstrip().lower()
+    return any(head.startswith(m) for m in (b"<!doctype", b"<html", b"<head"))
+
+
+async def _get(session, url, read_bytes=65536, timeout_total=10):
+    t0 = time.perf_counter()
+    async with session.get(url, headers=HDRS, allow_redirects=True,
+                           timeout=aiohttp.ClientTimeout(total=timeout_total,
+                                                         connect=6, sock_read=8)) as r:
+        ctype = r.headers.get("Content-Type", "")
+        data = await r.content.read(read_bytes)
+        ttfb = (time.perf_counter() - t0) * 1000
+        return {"status": r.status, "ctype": ctype, "data": data,
+                "ttfb_ms": round(ttfb), "final_url": str(r.url)}
+
+
+def _pick_variant(text: str, base: str):
+    """first variant URI of a master playlist"""
+    lines = [l.strip() for l in text.splitlines()]
+    for i, l in enumerate(lines):
+        if l.startswith("#EXT-X-STREAM-INF"):
+            for nxt in lines[i + 1:]:
+                if nxt and not nxt.startswith("#"):
+                    return urljoin(base, nxt)
+    return None
+
+
+def _first_segment(text: str, base: str):
+    for l in text.splitlines():
+        l = l.strip()
+        if l and not l.startswith("#"):
+            return urljoin(base, l)
+    return None
+
+
+def precheck(url):
+    """reasons this sandbox cannot judge a URL at all (recorded, not called dead)"""
+    try:
+        p = urlparse(url)
+    except Exception:  # noqa: BLE001
+        return "invalid_url"
+    if p.scheme not in ("http", "https"):
+        return "unsupported_scheme"
+    host = p.hostname or ""
+    if not host:
+        return "invalid_url"
+    if ":" in host:
+        return "unsupported_ipv6"
+    try:
+        port = p.port or (443 if p.scheme == "https" else 80)
+    except ValueError:
+        return "invalid_url"
+    if port not in (80, 443):
+        return "unsupported_port"
+    return None
+
+
+async def probe(session, url, ttfb_limit=2500, retries=2):
+    res = {"url": url, "ok": False}
+    why = precheck(url)
+    if why:
+        res["err"] = why
+        res["skipped"] = True
+        return res
+    r = None
+    last_exc = None
+    for attempt in range(retries + 1):
+        try:
+            r = await _get(session, url)
+            break
+        except asyncio.TimeoutError:
+            last_exc = "timeout"
+        except aiohttp.ClientConnectorError as e:
+            last_exc = "connect_refused" if "refused" in str(e).lower() else "connect_error"
+        except aiohttp.ClientSSLError:
+            last_exc = "ssl_error"
+        except aiohttp.ClientResponseError as e:
+            last_exc = f"http_{e.status}"
+        except Exception as e:  # noqa: BLE001
+            last_exc = f"other:{type(e).__name__}"
+        if last_exc in ("ssl_error",) or str(last_exc).startswith("http_"):
+            break
+        await asyncio.sleep(0.4 * (attempt + 1))
+    if r is None:
+        res["err"] = last_exc or "unknown"
+        return res
+    try:
+        pass
+    except Exception:  # noqa: BLE001
+        pass
+    except aiohttp.ClientSSLError:
+        res["err"] = "ssl_error"
+        return res
+    except aiohttp.ClientResponseError as e:
+        res["err"] = f"http_{e.status}"
+        return res
+    res.update(code=r["status"], ctype=r["ctype"][:40], ttfb_ms=r["ttfb_ms"],
+               ttl_ms=r["ttfb_ms"], final=r["final_url"])
+    if r["status"] not in (200, 206):
+        res["err"] = f"http_{r['status']}"
+        return res
+
+    data = r["data"]
+    if _is_playlist(data):
+        res["kind"] = "hls"
+        text = data.decode("utf-8", "ignore")
+        variant = _pick_variant(text, r["final_url"])
+        media_text, media_base, extra_ms = text, r["final_url"], 0
+        if variant:
+            try:
+                vr = await _get(session, variant)
+                extra_ms += vr["ttfb_ms"]
+                if vr["status"] in (200, 206) and _is_playlist(vr["data"]):
+                    media_text = vr["data"].decode("utf-8", "ignore")
+                    media_base = vr["final_url"]
+                    if "#EXT-X-STREAM-INF" in media_text:  # nested master
+                        v2 = _pick_variant(media_text, media_base)
+                        if v2:
+                            vr2 = await _get(session, v2)
+                            extra_ms += vr2["ttfb_ms"]
+                            if vr2["status"] in (200, 206):
+                                media_text = vr2["data"].decode("utf-8", "ignore")
+                                media_base = vr2["final_url"]
+                else:
+                    res["err"] = f"variant_http_{vr['status']}"
+                    return res
+            except Exception:  # noqa: BLE001
+                res["err"] = "variant_fail"
+                return res
+        seg = _first_segment(media_text, media_base)
+        if not seg:
+            res["err"] = "no_segment"
+            return res
+        try:
+            sr = await _get(session, seg, read_bytes=32768, timeout_total=12)
+            extra_ms += sr["ttfb_ms"]
+            sdata = sr["data"]
+        except Exception:  # noqa: BLE001
+            res["err"] = "segment_fail"
+            return res
+        if sr["status"] not in (200, 206):
+            res["err"] = f"segment_http_{sr['status']}"
+            return res
+        if _looks_html(sdata, sr["ctype"]) or len(sdata) < 188:
+            res["err"] = "segment_bogus"
+            return res
+        res.update(ok=True, seg_ms=sr["ttfb_ms"], seg_bytes=len(sdata),
+                   seg_ctype=sr["ctype"][:40], ttl_ms=r["ttfb_ms"] + extra_ms,
+                   bandwidth=_bw(text))
+        return res
+
+    # direct media stream
+    if _looks_html(data, r["ctype"]):
+        res["err"] = "html_page"
+        return res
+    if len(data) < 188:
+        res["err"] = "too_few_bytes"
+        return res
+    res.update(ok=True, kind="direct", seg_bytes=len(data), seg_ms=r["ttfb_ms"],
+               seg_ctype=r["ctype"][:40])
+    return res
+
+
+def _bw(text):
+    m = re.search(r"BANDWIDTH=(\d+)", text)
+    return int(m.group(1)) if m else 0
+
+
+# ---------------------------------------------------------------------------
+# stages
+# ---------------------------------------------------------------------------
+def stage_fetch():
+    subprocess.run([sys.executable,
+                    os.path.join(ROOT, "scripts", "fetch_sources.py")], check=False)
+
+
+async def stage_probe(conc=60, ttfb_limit=2500, limit=None, only=None,
+                      retry_failed=False):
+    os.makedirs(WORK, exist_ok=True)
+    resfile = os.path.join(WORK, "results.json")
+    entries, meta = load_entries()
+    with open(os.path.join(WORK, "entries.json"), "w", encoding="utf-8") as f:
+        json.dump({"entries": entries, "meta": meta}, f, ensure_ascii=False)
+
+    # unique URLs, first-seen name kept
+    uniq = {}
+    for e in entries:
+        u = e["url"]
+        if u not in uniq:
+            uniq[u] = e
+
+    done = {}
+    if os.path.exists(resfile):
+        try:
+            with open(resfile, encoding="utf-8") as f:
+                done = json.load(f)
+        except Exception:  # noqa: BLE001
+            done = {}
+    cached = dict(done)
+
+    if retry_failed:
+        transient = ("connect_error", "connect_refused", "timeout", "variant_fail",
+                     "segment_fail", "other:")
+        done = {u: v for u, v in done.items()
+                if not (not v.get("ok") and v.get("tries", 0) < 3
+                        and any(str(v.get("err", "")).startswith(t)
+                                for t in transient))}
+    todo = [u for u in uniq if u not in done]
+    if only:
+        todo = [u for u in todo if only in u]
+    if limit:
+        todo = todo[:limit]
+    print(f"unique urls={len(uniq)}  cached={len(done)}  to probe={len(todo)}")
+
+    sem = asyncio.Semaphore(conc)
+    lock = asyncio.Lock()
+    results = dict(cached)
+    counter = {"n": 0, "ok": 0}
+    t_start = time.time()
+    connector = aiohttp.TCPConnector(limit=conc * 2, ttl_dns_cache=600,
+                                     force_close=False, enable_cleanup_closed=True)
+
+    async def one(session, u):
+        async with sem:
+            r = await probe(session, u, ttfb_limit)
+            r["tries"] = done.get(u, {}).get("tries", 0) + 1
+        async with lock:
+            results[u] = r
+            counter["n"] += 1
+            if r.get("ok"):
+                counter["ok"] += 1
+            if counter["n"] % 100 == 0:
+                _flush(resfile, results)
+                el = time.time() - t_start
+                rate = counter["n"] / max(el, 0.01)
+                eta = (len(todo) - counter["n"]) / max(rate, 0.01)
+                print(f"  {counter['n']}/{len(todo)} ok={counter['ok']} "
+                      f"{rate:.1f}/s eta={eta:.0f}s", flush=True)
+
+    async with aiohttp.ClientSession(connector=connector,
+                                     trust_env=True) as session:
+        tasks = [asyncio.create_task(one(session, u)) for u in todo]
+        for i in range(0, len(tasks), 200):
+            await asyncio.gather(*tasks[i:i + 200])
+
+    _flush(resfile, results)
+    ok_n = sum(1 for r in results.values() if r.get("ok"))
+    print(f"probe done: {len(results)} urls, ok={ok_n}, "
+          f"elapsed={time.time()-t_start:.0f}s")
+
+
+def _flush(path, results):
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(results, f, ensure_ascii=False)
+    os.replace(tmp, path)
+
+
+# ---------------------------------------------------------------------------
+# build
+# ---------------------------------------------------------------------------
+def _host(url):
+    try:
+        return urlparse(url).hostname or ""
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+CN_CDN_HINTS = ("cztv", "cmvideo", "kwimgs", "gitee.com", "zbds", "metshop.top",
+                "264788.xyz", "0472.org", "xn--rgv465a.top", "chinamobile",
+                "cgtn.com", "cn", "bilibili", "qq.com", "aliyun", "myqcloud",
+                "migu", "wasu", "gitv", "bestzb", "m3u8.cn")
+
+
+def cn_friendly(url):
+    h = _host(url).lower()
+    return any(k in h for k in CN_CDN_HINTS)
+
+
+INTL_BRANDS = {
+    "cnn", "cnn_hl", "bbc_news", "bbc_one", "bbc_two", "bbc_ws", "sky_news",
+    "nhk_world", "nhk_g", "dw", "aje", "france24", "euronews", "cnbc",
+    "cnbc_asia", "bloomberg", "fox_news", "msnbc", "nbc_news", "abc_news",
+    "cbs_news", "cna", "abc_au", "sbs", "trt", "rt", "tv5", "arirang",
+    "kbs_world", "voa", "cgtn", "cgtn_doc", "cgtn_fr", "cgtn_es", "cgtn_ru",
+    "cgtn_ar", "phoenix_us", "tvb_anywhere",
+}
+
+HK_TW_KEEP = {
+    "tvb_jade", "tvb_pearl", "tvb_news", "tvb_finance", "tvb_plus",
+    "phoenix_cn", "phoenix_info", "phoenix_hk", "viutv", "viutv6", "hoy",
+    "hoy_i", "rthk31", "rthk32", "rthk33", "rthk34", "tdm", "lotus",
+    "cti_news", "cti", "ebc_news", "ebc_fin", "set_news", "set_tw",
+    "ftv_news", "ftv", "ttv", "ctv_tw", "cts", "pts", "pts_news",
+    "tvbs_news", "tvbs", "era_news", "ubn_news", "vl_sports", "vl_japan",
+    "yoyo", "star_ch", "daai", "goodtv", "global_news",
+}
+
+VOD_RELAY = ("/huya/", "live.ottiptv.cc/yy", "metshop.top/huya",
+             "/yy/135", "/yy/13", "ottiptv.cc/huya")
+JUNK_RE = re.compile(
+    r"(测试|テスト|4K60|HEVC|EAC3|H264|HDR|SDR|AAC|大片|剧场|未删|福利|"
+    r"午夜|轮播|~24H|私服|试用|广告|推广|节目单|更新时间|关于本|请|每日一首)")
+
+STATION_HINT = re.compile(
+    r"(台$|电视台|频道|综合|新闻|公共|都市|科教|文旅|生活|经济|影视|体育|"
+    r"少儿|纪实|纪录|戏曲|文艺|交通|农业|法治|法制|民生|珠江|卫视|CCTV|"
+    r"广播|导视|国际)")
+
+
+BAD_URL_RE = re.compile(
+    r"(\.swf($|\?)|player\.cntv\.cn|live_HLSDRM|\.html?($|\?)|/about1080p|"
+    r"\.jpg($|\?)|testvideo|/test/)", re.I)
+
+
+def _keep(cand):
+    name, url = cand["name"], cand["url"]
+    if any(k in url for k in VOD_RELAY) or BAD_URL_RE.search(url):
+        return False
+    if JUNK_RE.search(name):
+        return False
+    cat = cand["cat"]
+    if cat == "intl":
+        return cand["canon"] in INTL_BRANDS
+    if cat == "hktw":
+        if cand["canon"] in HK_TW_KEEP:
+            return True
+        return bool(re.search(r"[\u4e00-\u9fff]", name)) and bool(STATION_HINT.search(name))
+    if cat == "cn":
+        if cand["sub"] in ("央视", "卫视"):
+            return True
+        return bool(STATION_HINT.search(name)) or bool(
+            re.search(r"[\u4e00-\u9fff]", name) and len(name) <= 8)
+    return False
+
+
+def stage_build(ttfb_limit=2500, per_channel=2, cap_local=160):
+    with open(os.path.join(WORK, "entries.json"), encoding="utf-8") as f:
+        blob = json.load(f)
+    with open(os.path.join(WORK, "results.json"), encoding="utf-8") as f:
+        results = json.load(f)
+
+    best = defaultdict(list)      # canon -> [cand]
+    unverified = defaultdict(list)
+    stats = {"urls": len(results), "ok": 0, "classified": 0, "dropped": 0,
+             "channels": defaultdict(int)}
+
+    for e in blob["entries"]:
+        u = e["url"]
+        r = results.get(u)
+        if not r:
+            continue
+        canon, disp, cat, sub = classify(e["name"], u, e["repo"], e["src"])
+        if not canon or not cat:
+            stats["dropped"] += 1
+            continue
+        stats["classified"] += 1
+        if not r.get("ok"):
+            keep = (canon in INTL_BRANDS or canon in HK_TW_KEEP
+                    or sub in ("央视", "卫视")
+                    or (cat == "hktw" and re.search(r"[\u4e00-\u9fff]", disp)))
+            if keep:
+                unverified[cat].append({
+                    "canon": canon, "name": disp, "url": u,
+                    "reason": r.get("err", "?"), "repo": e["repo"],
+                    "stack": e.get("stack", "ipv4")})
+            continue
+        stats["ok"] += 1
+        lat = r.get("ttfb_ms", 9999)
+        ttl = r.get("ttl_ms", lat)
+        if lat > ttfb_limit:
+            continue
+        bw = r.get("bandwidth") or 0
+        score = ttl + (0 if cn_friendly(u) else 250) - min(bw / 1e6, 8) * 20
+        cand = {"canon": canon, "name": disp, "url": u, "cat": cat, "sub": sub,
+                "ttfb": lat, "ttl": ttl, "bw": bw, "repo": e["repo"],
+                "logo": e.get("logo", ""), "score": round(score),
+                "cn_friendly": cn_friendly(u), "stack": e.get("stack", "ipv4")}
+        if not _keep(cand):
+            stats["dropped"] += 1
+            continue
+        best[canon].append(cand)
+
+    picked, local_n = [], 0
+    for canon, cands in best.items():
+        cands.sort(key=lambda c: c["score"])
+        seen_urls, n = set(), 0
+        for c in cands:
+            if c["url"] in seen_urls:
+                continue
+            seen_urls.add(c["url"])
+            if c["cat"] == "cn" and c["sub"] == "地方台":
+                if local_n >= cap_local:
+                    continue
+                local_n += 1
+            picked.append(c)
+            n += 1
+            if n >= per_channel:
+                break
+    picked.sort(key=lambda c: ({"cn": 0, "hktw": 1, "intl": 2}[c["cat"]], c["score"]))
+
+    for c in picked:
+        stats["channels"][c["cat"]] += 1
+
+    os.makedirs(DIST, exist_ok=True)
+    write_m3u(os.path.join(DIST, "liyihua327-cool.m3u"), picked, "all")
+    write_txt(os.path.join(DIST, "liyihua327-cool.txt"), picked)
+    write_m3u(os.path.join(DIST, "iptv-all.m3u"), picked, "all")
+    write_m3u(os.path.join(DIST, "iptv-cn.m3u"),
+              [c for c in picked if c["cat"] == "cn"], "cn")
+    write_m3u(os.path.join(DIST, "iptv-hktw.m3u"),
+              [c for c in picked if c["cat"] == "hktw"], "hktw")
+    write_m3u(os.path.join(DIST, "iptv-intl.m3u"),
+              [c for c in picked if c["cat"] == "intl"], "intl")
+    write_txt(os.path.join(DIST, "iptv-all.txt"), picked)
+    write_unverified(os.path.join(DIST, "iptv-unverified.m3u"), unverified)
+
+    with open(os.path.join(WORK, "build-stats.json"), "w", encoding="utf-8") as f:
+        json.dump({k: v for k, v in stats.items()}, f, ensure_ascii=False,
+                  default=dict, indent=1)
+    with open(os.path.join(WORK, "picked.json"), "w", encoding="utf-8") as f:
+        json.dump(picked, f, ensure_ascii=False, indent=1)
+
+    print(f"built: {len(picked)} lines, channels={dict(stats['channels'])}, "
+          f"ok urls={stats['ok']}, classified={stats['classified']}, "
+          f"dropped={stats['dropped']}")
+    return picked, unverified, stats
+
+
+GROUPS = {"cn": "中国大陆", "hktw": "港澳台", "intl": "国际频道"}
+EPG_CN = "https://live.fanmingming.cn/e.xml"
+
+
+def write_m3u(path, items, kind):
+    lines = []
+    head = '#EXTM3U'
+    if kind in ("cn", "all"):
+        head += f' x-tvg-url="{EPG_CN}"'
+    lines.append(head)
+    seen = set()
+    for c in items:
+        if c["url"] in seen:
+            continue
+        seen.add(c["url"])
+        logo = c.get("logo") or ""
+        logo_s = f' tvg-logo="{logo}"' if logo.startswith("http") else ""
+        name = c["name"]
+        lines.append(f'#EXTINF:-1 tvg-name="{name}"{logo_s} '
+                     f'group-title="{GROUPS[c["cat"]]}",{name}')
+        lines.append(c["url"])
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    print(f"  wrote {os.path.basename(path)}: {len(seen)} entries")
+
+
+def write_txt(path, items):
+    lines = []
+    for cat in ("cn", "hktw", "intl"):
+        group = items and [c for c in items if c["cat"] == cat] or []
+        if not group:
+            continue
+        lines.append(f"{GROUPS[cat]},#genre#")
+        for c in group:
+            lines.append(f'{c["name"]},{c["url"]}')
+        lines.append("")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+    print(f"  wrote {os.path.basename(path)}")
+
+
+def write_unverified(path, unverified, cap=3):
+    """备用线路：在云端测不通、但在国内可能可用的源（geo 限制 / 非标端口 / IPv6）"""
+    lines = ['#EXTM3U']
+    order = {"cn": 0, "hktw": 1, "intl": 2}
+    rows = []
+    for cat, lst in unverified.items():
+        for c in lst:
+            rows.append((order[cat], c["name"], c["url"], cat, c["reason"],
+                         c.get("stack", "ipv4")))
+    rows.sort()
+    seen, per = set(), defaultdict(int)
+    n = 0
+    for _, name, url, cat, reason, stack in rows:
+        if url in seen or per[(cat, name)] >= cap:
+            continue
+        seen.add(url)
+        per[(cat, name)] += 1
+        lines.append(f'#EXTINF:-1 tvg-name="{name}" '
+                     f'group-title="{GROUPS[cat]}",{name}')
+        lines.append(url)
+        n += 1
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    print(f"  wrote {os.path.basename(path)}: {n} entries")
+
+
+# ---------------------------------------------------------------------------
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--stage", default="all",
+                    choices=["all", "fetch", "probe", "build"])
+    ap.add_argument("--conc", type=int, default=60)
+    ap.add_argument("--retry-failed", action="store_true")
+    ap.add_argument("--ttfb", type=int, default=2500)
+    ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--only", default=None)
+    ap.add_argument("--per-channel", type=int, default=2)
+    a = ap.parse_args()
+
+    if a.stage in ("all", "fetch"):
+        stage_fetch()
+    if a.stage in ("all", "probe"):
+        asyncio.run(stage_probe(a.conc, a.ttfb, a.limit, a.only, a.retry_failed))
+    if a.stage in ("all", "build"):
+        stage_build(a.ttfb, a.per_channel)
+
+
+if __name__ == "__main__":
+    main()

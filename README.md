@@ -1,0 +1,169 @@
+# liyihua327-cool · 每日实测 IPTV 直播源
+
+> 自动搜集 GitHub 上近期活跃维护的公开直播源，逐条本地实测延迟与可播放性，
+> 只保留真正拉得动流的线路，按 **中国大陆 / 港澳台 / 国际频道** 分组输出。
+
+- **本次生成时间**：2026-12-13 10:40（Asia/Shanghai）
+- **上游**：23 个 GitHub 仓库 / 77 个播放列表（其中 22 个是仓库主人加星的活跃源）
+- **解析条目**：46,741 条 → 去重后 **23,435 个唯一流地址**
+- **实测通过**：5,738 个地址真的能拉到流（详见下方「测速方法与统计」）
+- **最终成品**：**484 条线路 / 277 个频道**（每台最多 2 条线路，主力 + 备用）
+
+## 文件说明
+
+| 文件 | 内容 | 条目 |
+|---|---|---|
+| `liyihua327-cool.m3u` | **主文件**：全部测通线路，含三分类分组 | 464 |
+| `liyihua327-cool.txt` | 主文件的 TXT 版（TVBox / 影视仓直接导入） | 464 |
+| `iptv-cn.m3u` | 仅中国大陆（央视 / 卫视 / 地方台） | 271 |
+| `iptv-hktw.m3u` | 仅港澳台 | 145 |
+| `iptv-intl.m3u` | 仅国际频道（CNN / BBC / NHK 等） | 48 |
+| `iptv-all.m3u` / `iptv-all.txt` | 与主文件内容一致（兼容旧文件名） | 464 |
+| `iptv-unverified.m3u` | 备用池：云端测不通、但国内网络有机会可用的源 | 872 |
+
+## 直接使用
+
+播放器里填订阅地址即可（TiviMate / iPlayTV / APTV / Kodi / TVBox / 影视仓 都支持）：
+
+```
+https://raw.githubusercontent.com/casico666/liyihua327/main/liyihua327-cool.m3u
+```
+
+TXT 格式（TVBox、影视仓「直播源」栏）：
+
+```
+https://raw.githubusercontent.com/casico666/liyihua327/main/liyihua327-cool.txt
+```
+
+分地区：
+
+```
+https://raw.githubusercontent.com/casico666/liyihua327/main/iptv-cn.m3u
+https://raw.githubusercontent.com/casico666/liyihua327/main/iptv-hktw.m3u
+https://raw.githubusercontent.com/casico666/liyihua327/main/iptv-intl.m3u
+```
+
+## 频道覆盖
+
+**中国大陆（154 个频道 / 277 条线路）**
+- 央视：CCTV-1 ~ CCTV-17 全覆盖，另含 CCTV-4K、CCTV-5+（缺 CCTV-8K）
+- 卫视 41 个：湖南、浙江、江苏、东方、北京、广东、深圳、山东、安徽、湖北、四川、
+  河南、河北、江西、辽宁、黑龙江、吉林、陕西、山西、广西、云南、贵州、甘肃、
+  青海、宁夏、新疆、西藏、内蒙古、海南、东南、重庆、厦门、海峡、兵团、延边、
+  农林、三沙、康巴、安多、金鹰卡通、卡酷少儿、哈哈炫动
+- 地方台 99 个：北京新闻、广东珠江、广州综合/新闻、哈尔滨系列、南京系列、
+  浙江各县市台、吉林各县市台等
+
+**港澳台（99 个频道 / 145 条线路）**
+- 香港：TVB 翡翠台、明珠台、无线新闻台、TVB Plus、TVB 经典台、TVB 娱乐新闻台、
+  凤凰卫视中文台 / 资讯台 / 香港台、ViuTV、ViuTVsix、HOY TV(77) / HOY IBC(76)、
+  RTHK 31/32/33/34、TVBS 亚洲台
+- 澳门：澳视澳门、澳门莲花
+- 台湾：中天新闻/综合/娱乐/亚洲、东森新闻/财经/综合/戏剧/电影/洋片/幼幼、
+  三立新闻/iNEWS/台湾/都会/综合、民视新闻/无线/台湾/影剧/综艺/旅游/第一、
+  台视/台视新闻、中视/中视新闻、华视/华视新闻、公视、TVBS 新闻/欢乐、
+  八大娱乐/综合/综艺、寰宇新闻、纬来体育/日本、卫视中文台、大爱、好消息
+
+**国际（27 个频道 / 48 条线路）**
+CNN International、CNN Headline、BBC News / BBC One / BBC Two、NHK World-Japan、
+Bloomberg TV、CNBC、Sky News、Al Jazeera English、DW English、France 24 English、
+Euronews、CNA、TRT World、Arirang TV、TV5Monde、VOA、ABC News Live、CBS News、
+NBC News NOW、Fox News、MSNBC、CGTN（英/纪录/法/西/俄/阿）
+
+## 测速方法与统计
+
+1. **抓取**：`scripts/fetch_sources.py` 读取 `sources.json`（23 仓库 / 77 文件），
+   全部下载到 `src/`，同时记录每个仓库的 `pushed_at`、star 数、License。
+2. **解析去重**：`scripts/test_streams.py` 支持 `.m3u` / `.m3u8` / `.txt(#genre#)`，
+   按流地址去重（46,741 → 23,435）。
+3. **并发实测**（HTTP 200/206、跟随 301/302）：
+   - 记录 **TTFB**（首包时间）；
+   - 对 HLS：校验返回体确实是 `#EXTM3U`，若是 master playlist 会继续下钻到
+     **子播放列表 → 第一条媒体分片**，确认分片真能拉到数据（排除「假 200 HTML 报错页」）；
+   - 对直链（.ts/.flv/.mp4 等）：确认前 32KB 是媒体字节而不是网页；
+   - 单条超时 10s（连接 6s），瞬时失败自动重试，最多 3 轮。
+4. **筛选**：TTFB ≤ 2500ms 且内容校验通过；同名频道按「延迟 + 带宽 + 是否国内 CDN 特征」
+   打分，每台保留最优 2 条；剔除 VOD 轮播（huya/yy/metsou 等）、播放器 .swf 页、
+   4K/HEVC 测试片、购物/宗教等噪声频道。
+
+实测结果分布：
+
+| 分类 | 线路 | 频道 | TTFB 中位 | 最快 | 最慢 |
+|---|---|---|---|---|---|
+| 中国大陆 | 277 | 154 | 393 ms | 55 ms | 2,446 ms |
+| 港澳台 | 158 | 99 | 176 ms | 16 ms | 2,000 ms |
+| 国际频道 | 49 | 27 | 239 ms | 26 ms | 1,213 ms |
+
+全量 23,435 个地址的探测结论：通过 5,738；连接失败 2,921；超时 2,272；
+返回网页而非流 1,130；403（地区限制/防盗链）901；404 532；
+端口非 80/443 无法测 8,039；纯 IPv6 无法测 258；rtmp/rtsp 等 234。
+
+### 必须说明的限制
+
+- **测速节点在美国 AWS（oregon, us-west-2）**，不是中国大陆家宽。这里测出的
+  TTFB 只能证明「线路活着、拉得到分片、响应不慢」，**不等于国内直连的实际秒播体验**。
+  CPU/网络环境差异会让国内实测值普遍更低或更高，尤其跨境国际台。
+- **地区限制源**：翡翠台、明珠台、东森等大量港台源对非香港 IP 返回 403/超时，
+  云端测不过并不代表国内也看不了，这类被归入 `iptv-unverified.m3u` 备用池。
+- **非 80/443 端口**（8006、8080、9901、12000 等）与**纯 IPv6 源**，本环境策略上
+  连不出去，属于「无法判定」，同样放进了备用池，未被当成死链丢弃。
+- 因此：**主力文件里的每一条都是在本次云端实测中真拉到流分片的**；
+  备用池里的则是「大概率国内可用、但本次无法验证」，建议在电视上试过再删。
+
+## 上游仓库（致谢）
+
+★ = 仓库主人 GitHub 加星的活跃源，本次全部纳入搜集与测速。
+
+| 仓库 | ★ | 最近推送 | 抓取文件数 |
+|---|---|---|---|
+| [iptv-org/iptv](https://github.com/iptv-org/iptv) |  | 2026-12-13 | 17 |
+| [fanmingming/live](https://github.com/fanmingming/live) | ★ | 2026-12-13 | 3 |
+| [vbskycn/iptv](https://github.com/vbskycn/iptv) | ★ | 2026-12-12 | 3 |
+| [hujingguang/ChinaIPTV](https://github.com/hujingguang/ChinaIPTV) | ★ | 2026-12-13 | 8 |
+| [wnhhh/iptv-list](https://github.com/wnhhh/iptv-list) | ★ | 2026-12-13 | 2 |
+| [cyccdma-jim/cinema-config](https://github.com/cyccdma-jim/cinema-config) | ★ | 2026-12-13 | 2 |
+| [dickens0904/crab-tv-live](https://github.com/dickens0904/crab-tv-live) | ★ | 2026-12-12 | 2 |
+| [Titancar98/hk-iptv](https://github.com/Titancar98/hk-iptv) | ★ | 2026-12-12 | 4 |
+| [losaikit0923-cyber/mylist.m3u](https://github.com/losaikit0923-cyber/mylist.m3u) | ★ | 2026-12-12 | 3 |
+| [will2w/auto-m3u](https://github.com/will2w/auto-m3u) | ★ | 2026-12-12 | 1 |
+| [yy-niuma/live-tv](https://github.com/yy-niuma/live-tv) | ★ | 2026-12-12 | 2 |
+| [NotYoungLang/tvbox-live-simple](https://github.com/NotYoungLang/tvbox-live-simple) | ★ | 2026-12-12 | 1 |
+| [raymondchanzip-cell/IPTV-Auto-Update](https://github.com/raymondchanzip-cell/IPTV-Auto-Update) | ★ | 2026-12-12 | 1 |
+| [tinyproductlab/yimu-m3u-auto](https://github.com/tinyproductlab/yimu-m3u-auto) | ★ | 2026-12-12 | 2 |
+| [kf129378/iptv-playlist](https://github.com/kf129378/iptv-playlist) | ★ | 2026-12-12 | 6 |
+| [doulinwan/aptv-live](https://github.com/doulinwan/aptv-live) | ★ | 2026-12-12 | 3 |
+| [best-fan/iptv-sources](https://github.com/best-fan/iptv-sources) | ★ | 2026-12-12 | 3 |
+| [CCSH/IPTV](https://github.com/CCSH/IPTV) | ★ | 2026-12-13 | 2 |
+| [kakaxi-1/IPTV](https://github.com/kakaxi-1/IPTV) | ★ | 2026-12-13 | 3 |
+| [kimwang1978/collect-txt](https://github.com/kimwang1978/collect-txt) | ★ | 2026-12-12 | 1 |
+| [svefnz/IPTVN](https://github.com/svefnz/IPTVN) | ★ | 2026-12-12 | 3 |
+| [suxuang/myIPTV](https://github.com/suxuang/myIPTV) | ★ | 2026-12-10 | 3 |
+| [Metruee/IPTV4self](https://github.com/Metruee/IPTV4self) | ★ | 2026-12-13 | 2 |
+
+### 其他参考
+
+- [iptvs.hacks.tools](https://iptvs.hacks.tools/)（用户推荐的全球直播源搜索站）：
+  页面有 Cloudflare 人机校验，脚本抓不到批量文件；其分类预览给出的订阅文件放在
+  `live.hacks.tools`。抽查发现该站 `#EXTINF` 频道名与流并不一一对应（如标着
+  Animax(HK) 的其实是 cctv-5），质量参差，**故未并入自动测速**，仅供人工参考。
+  已核对可用的一个分类订阅：`https://live.hacks.tools/tv/ipv4/categories/hong_kong.m3u`
+  （香港频道，需浏览器/播放器能过 CF）。其余分类地址按其站内「预览」按钮给出的
+  `iptv.hacks.tools/domestic/IPv4 直播源/category/<分类名>/m3u` 形式取。
+
+## 自动更新（脚本）
+
+```bash
+python3 scripts/fetch_sources.py          # 刷新 sources.json 并下载全部上游
+python3 scripts/test_streams.py --stage probe --conc 60   # 实测（可断点续跑）
+python3 scripts/test_streams.py --stage build             # 生成 dist/
+```
+
+- `sources.json` 是唯一上游清单，加/减源只改这里（含 star 标记、最近推送时间）。
+- 探测结果缓存在 `work/results.json`，中断后再跑会跳过已测条目；
+  `--retry-failed` 只重试瞬时失败（连接/超时），最多 3 轮。
+- 生成过 EPG 头：`x-tvg-url="https://live.fanmingming.cn/e.xml"`（央视/卫视节目单）。
+
+## 免责声明
+
+所有直播源均来自互联网公开分享的上游仓库，本仓库只做聚合、去重、测速与整理，
+不存储、不转码、不分发任何流媒体内容。源站随时可能失效或变更，请自行判断合规使用。
