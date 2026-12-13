@@ -874,6 +874,155 @@ def all_priority_urls(priority=None):
             for u in [p["url"]] + list(p.get("backups") or []) if u}
 
 
+# ---------------------------------------------------------------------------
+# 央视 CCTV 整组改用 LiuQ780/m3utv 的对应频道（Cavio 2026-12-13 指定）
+# ---------------------------------------------------------------------------
+# 原话：「你把直播源里的央视频道，都换成这条直播源里的对应频道」。
+# LiuQ780 的 CCTV 全是国内移动 / 联通 IPTV 内网直连（端口 808 / 9003 / 9000 / 998 / 8088），
+# 云端测速机只能连 80/443，probe 里一律记成 unsupported_port —— 和港台白名单同一个道理：
+# 不看探测结果，每次 build / priority 直接从最新列表取地址置顶，取不到就用下面写死的兜底。
+# 这些线路永远不进淘汰逻辑，也不留在 iptv-unverified.m3u 里重复。
+# 每台最多 2 路：第 1 路按 LiuQ780 自己的排列顺序（多为移动 110.72.66.224:808），
+# 第 2 路取列表里第一个「不同 IP 段」的源（移动 → 联通山西 / 北京 / 山东），跨运营商兜底。
+# LiuQ780 没有的台（CCTV-17、CCTV文化精品）保持原线路不动；4K / 8K 两边都没有。
+LIUQ_CCTV_SOURCES = ("src/LiuQ780__m3utv__iptv.m3u8",)
+
+LIUQ_CCTV_TARGETS = (
+    ("CCTV1", "CCTV-1"), ("CCTV2", "CCTV-2"), ("CCTV3", "CCTV-3"),
+    ("CCTV4", "CCTV-4"), ("CCTV5", "CCTV-5"), ("CCTV5+", "CCTV-5+ 体育赛事"),
+    ("CCTV6", "CCTV-6"), ("CCTV7", "CCTV-7"), ("CCTV8", "CCTV-8"),
+    ("CCTV9", "CCTV-9"), ("CCTV10", "CCTV-10"), ("CCTV11", "CCTV-11"),
+    ("CCTV12", "CCTV-12"), ("CCTV13", "CCTV-13"), ("CCTV14", "CCTV-14"),
+    ("CCTV15", "CCTV-15"), ("CCTV16", "CCTV-16 奥林匹克"),
+)
+
+# 2026-12-13 首次换源时锁定的兜底线路（LiuQ780 列表缺失 / 改格式时也不会丢台）
+LIUQ_CCTV_FALLBACK = {
+    "CCTV1": ("http://110.72.66.224:808/hls/54/index.m3u8",
+               "http://60.220.167.66:9003/hls/1/index.m3u8"),
+    "CCTV2": ("http://110.72.66.224:808/hls/97/index.m3u8",
+               "http://60.220.167.66:9003/hls/2/index.m3u8"),
+    "CCTV3": ("http://110.72.66.224:808/hls/37/index.m3u8",
+               "http://60.220.167.66:9003/hls/3/index.m3u8"),
+    "CCTV4": ("http://110.72.66.224:808/hls/113/index.m3u8",
+               "http://60.220.167.66:9003/hls/4/index.m3u8"),
+    "CCTV5": ("http://110.72.66.224:808/hls/38/index.m3u8",
+               "http://60.220.167.66:9003/hls/5/index.m3u8"),
+    "CCTV6": ("http://110.72.66.224:808/hls/39/index.m3u8",
+               "http://60.220.167.66:9003/hls/6/index.m3u8"),
+    "CCTV7": ("http://110.72.66.224:808/hls/98/index.m3u8",
+               "http://60.220.167.66:9003/hls/7/index.m3u8"),
+    "CCTV8": ("http://110.72.66.224:808/hls/40/index.m3u8",
+               "http://60.220.167.66:9003/hls/8/index.m3u8"),
+    "CCTV9": ("http://110.72.66.224:808/hls/119/index.m3u8",
+               "http://221.221.137.78:9000/tsfile/live/0009_1.m3u8?key=txiptv&playlive=1&authid=0"),
+    "CCTV10": ("http://110.72.66.224:808/hls/99/index.m3u8",
+                "http://60.220.167.66:9003/hls/10/index.m3u8"),
+    "CCTV11": ("http://110.72.66.224:808/hls/100/index.m3u8",
+                "http://60.220.167.66:9003/hls/11/index.m3u8"),
+    "CCTV12": ("http://110.72.66.224:808/hls/101/index.m3u8",
+                "http://60.220.167.66:9003/hls/12/index.m3u8"),
+    "CCTV13": ("http://110.72.66.224:808/hls/106/index.m3u8",
+                "http://60.220.167.66:9003/hls/13/index.m3u8"),
+    "CCTV14": ("http://110.72.66.224:808/hls/105/index.m3u8",
+                "http://60.220.167.66:9003/hls/14/index.m3u8"),
+    "CCTV15": ("http://110.72.66.224:808/hls/102/index.m3u8",
+                "http://60.220.167.66:9003/hls/15/index.m3u8"),
+    "CCTV16": ("http://221.221.137.78:9000/tsfile/live/1001_1.m3u8?key=txiptv&playlive=1&authid=0",
+                "http://61.162.52.6:8088/newlive/live/hls/17/live.m3u8"),
+    "CCTV5+": ("http://110.72.66.224:808/hls/14/index.m3u8",
+                "http://221.221.137.78:9000/tsfile/live/0016_1.m3u8?key=txiptv&playlive=1&authid=0"),
+}
+
+
+def liuq_cctv_key(name):
+    """频道名 → LiuQ780 的台号键（CCTV1 / CCTV5+ / CCTV16…）；认不出返回 None
+
+    只认「台号后面没有拉丁字母数字」的名字，所以 CCTV-4 America、CCTV+ 1 这类
+    补充分支的海外 CCTV 不会顶掉国内 CCTV-4。
+    """
+    s = re.sub(r"[^0-9A-Za-z+]", "", name or "").upper()
+    m = re.match(r"CCTV(\d{1,2})(\+)?", s)
+    if not m:
+        return None
+    if re.search(r"[0-9A-Z]", s[m.end():]):
+        return None
+    return ("CCTV%d+" % int(m.group(1))) if m.group(2) else ("CCTV%d" % int(m.group(1)))
+
+
+def load_liuq_cctv():
+    """{台号: {"urls": [...], "logo": ""}}，按 LiuQ780 列表原顺序、按 URL 去重"""
+    out = {}
+    for rel in LIUQ_CCTV_SOURCES:
+        path = os.path.join(ROOT, rel)
+        if not os.path.exists(path):
+            continue
+        state = {"name": None, "logo": "", "urls": []}
+
+        def _flush():
+            key = liuq_cctv_key(state["name"] or "")
+            if not key:
+                return
+            e = out.setdefault(key, {"urls": [], "logo": ""})
+            for u in state["urls"]:
+                u = clean_url(u)
+                if u.startswith("http") and u not in e["urls"]:
+                    e["urls"].append(u)
+            if not e["logo"] and state["logo"]:
+                e["logo"] = state["logo"]
+
+        with open(path, encoding="utf-8", errors="ignore") as f:
+            for line in f:
+                line = line.strip()
+                if line.startswith("#EXTINF"):
+                    _flush()
+                    state["name"] = line.split(",", 1)[1].strip() if "," in line else ""
+                    m = re.search(r'tvg-logo="([^"]*)"', line)
+                    state["logo"] = m.group(1) if m else ""
+                    state["urls"] = []
+                elif line and not line.startswith("#") and state["name"]:
+                    state["urls"].append(line.split("$", 1)[0])
+            _flush()
+        if out:
+            break
+    return out
+
+
+def _pick_two_networks(urls):
+    """第 1 路取列表第一个；第 2 路取第一个不同 IP 段（换运营商）的源"""
+    seq = []
+    for u in urls:
+        u = clean_url(u)
+        if u.startswith("http") and u not in seq:
+            seq.append(u)
+    if not seq:
+        return []
+    prim = seq[0]
+    net = ".".join(_host(prim).split(".")[:2])
+    sec = next((u for u in seq[1:]
+                if _host(u) != _host(prim)
+                and ".".join(_host(u).split(".")[:2]) != net), None)
+    if sec is None:
+        sec = next((u for u in seq[1:] if _host(u) != _host(prim)), None)
+    return [prim] + ([sec] if sec else [])
+
+
+def liuq_cctv_picks():
+    """央视每个台要用的 LiuQ780 线路（每台最多 2 条）"""
+    ent = load_liuq_cctv()
+    picks = []
+    for key, disp in LIUQ_CCTV_TARGETS:
+        e = ent.get(key) or {}
+        live = e.get("urls") or []
+        urls = _pick_two_networks(live) if live else _pick_two_networks(
+            LIUQ_CCTV_FALLBACK.get(key, ()))
+        if not urls:
+            continue
+        picks.append({"key": key, "name": disp, "urls": urls,
+                      "logo": e.get("logo", ""), "from_list": bool(live)})
+    return picks
+
+
 def _keep(cand):
     name, url = cand["name"], cand["url"]
     if any(k in url for k in VOD_RELAY) or BAD_URL_RE.search(url):
@@ -984,6 +1133,8 @@ def stage_build(ttfb_limit=2500, per_channel=2, cap_local=160):
 
     # 港台国内直连白名单：无条件置为第 1 路（云端测不到非 80/443 端口，这里不看探测结果）
     final = enforce_hk_tw_priority(priority)
+    # 央视整组换成 LiuQ780 对应频道（同样不看探测结果，每台最多 2 路）
+    final = enforce_cctv_from_liuq()
     stats["channels"] = final["lines_by_cat"]
     stats["final_lines"] = final["lines"]
     stats["final_channels"] = final["channels"]
@@ -1047,13 +1198,14 @@ def item_group(c):
 def _cctv_rank(name, canon=""):
     """央视组内按台号排：CCTV-1 … CCTV-17、5+ 紧跟 5、4K/8K 排最后"""
     n = name or ""
-    m = re.search(r"cctv[-_ ]?(\d+)", n, re.I)
-    if m:
-        return int(m.group(1)) + (0.1 if re.search(r"cctv[-_ ]?5\s*\+", n, re.I) else 0)
+    # 4K / 8K 要先判：否则 CCTV-4K 会被下面的台号正则当成 CCTV-4
     if re.search(r"cctv[-_ ]?4k", n, re.I) or (canon or "") == "cctv4k":
         return 17.3
     if re.search(r"cctv[-_ ]?8k", n, re.I) or (canon or "") == "cctv8k":
         return 17.4
+    m = re.search(r"cctv[-_ ]?(\d+)", n, re.I)
+    if m:
+        return int(m.group(1)) + (0.1 if re.search(r"cctv[-_ ]?5\s*\+", n, re.I) else 0)
     return 99
 
 
@@ -1107,6 +1259,31 @@ def _write_txt_sorted(path, ordered):
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
     print(f"  wrote {os.path.basename(path)}")
+
+
+def ext_with_group(ext, grp):
+    """只换 group-title，其它属性（tvg-name / tvg-logo）原样保留"""
+    if 'group-title="' in ext:
+        return re.sub(r'group-title="[^"]*"', 'group-title="' + grp + '"', ext, count=1)
+    head, _sep, tail = ext.partition(",")
+    return head + ' group-title="' + grp + '",' + tail
+
+
+def write_dist_bundle(final):
+    """把重排后的条目写回成品：m3u ×4（cool/all/cn/hktw/intl）与 txt ×2"""
+    for kind in ("all", "cn", "hktw", "intl"):
+        items = final if kind == "all" else [c for c in final if c["cat"] == kind]
+        outs = (["liyihua327-cool.m3u", "iptv-all.m3u"] if kind == "all"
+                else ["iptv-" + kind + ".m3u"])
+        head = "#EXTM3U" + (' x-tvg-url="' + EPG_CN + '"' if kind in ("cn", "all") else "")
+        for out in outs:
+            with open(os.path.join(DIST, out), "w", encoding="utf-8") as f:
+                f.write(head + "\n")
+                for c in items:
+                    f.write(ext_with_group(c["ext"], item_group(c)) + "\n" + c["url"] + "\n")
+            print("  wrote " + out + ": " + str(len(items)) + " entries")
+    for out in ("liyihua327-cool.txt", "iptv-all.txt"):
+        _write_txt_sorted(os.path.join(DIST, out), final)
 
 
 def write_m3u(path, items, kind):
@@ -1279,25 +1456,9 @@ def enforce_hk_tw_priority(priority=None):
 
     def _ext_with_group(ext, grp):
         """只换 group-title，其它属性（tvg-name / tvg-logo）原样保留"""
-        if 'group-title="' in ext:
-            return re.sub(r'group-title="[^"]*"', 'group-title="' + grp + '"', ext, count=1)
-        head, _sep, tail = ext.partition(",")
-        return head + ' group-title="' + grp + '",' + tail
+        return ext_with_group(ext, grp)
 
-    for kind in ("all", "cn", "hktw", "intl"):
-        items = final if kind == "all" else [c for c in final if c["cat"] == kind]
-        outs = (["liyihua327-cool.m3u", "iptv-all.m3u"] if kind == "all"
-                else ["iptv-" + kind + ".m3u"])
-        head = "#EXTM3U" + (' x-tvg-url="' + EPG_CN + '"' if kind in ("cn", "all") else "")
-        for out in outs:
-            with open(os.path.join(DIST, out), "w", encoding="utf-8") as f:
-                f.write(head + "\n")
-                for c in items:
-                    f.write(_ext_with_group(c["ext"], item_group(c)) + "\n" + c["url"] + "\n")
-            print("  wrote " + out + ": " + str(len(items)) + " entries")
-
-    for out in ("liyihua327-cool.txt", "iptv-all.txt"):
-        _write_txt_sorted(os.path.join(DIST, out), final)
+    write_dist_bundle(final)
 
     # 已在主力第 1 路的国内直连源不再重复列在备用池
     unv = os.path.join(DIST, "iptv-unverified.m3u")
@@ -1346,6 +1507,94 @@ def enforce_hk_tw_priority(priority=None):
             "channels_by_group": {g: len(names_by_group.get(g, ())) for g in GROUP_ORDER}}
 
 
+def enforce_cctv_from_liuq():
+    """把「央视」分组整组换成 LiuQ780 对应频道的线路（每台最多 2 路）。可重复执行（幂等）。
+
+    接在 `enforce_hk_tw_priority()` 后面跑：build 末尾与 `--stage priority` 都会调。
+    不在文件里的 LiuQ780 台（以后可能补的 CCTV-17 之类）自动补到央视组；
+    LiuQ780 没有的台（CCTV-17、CCTV文化精品）原样不动。
+    """
+    path = os.path.join(DIST, "liyihua327-cool.m3u")
+    if not os.path.exists(path):
+        print("  ! dist/liyihua327-cool.m3u 不存在，跳过央视 LiuQ780 替换")
+        return {"lines": 0, "channels": 0, "lines_by_cat": defaultdict(int),
+                "lines_by_group": {}, "channels_by_group": {}}
+    rows = read_dist(path)
+    picks = {p["key"]: p for p in liuq_cctv_picks()}
+
+    logo_of = {}
+    for r in rows:
+        k = liuq_cctv_key(_ext_name(r["ext"]))
+        lg = _ext_attr(r["ext"], "tvg-logo")
+        if k and lg and k not in logo_of:
+            logo_of[k] = lg
+
+    final, done, dropped = [], set(), 0
+    for r in rows:
+        name = _ext_name(r["ext"])
+        key = liuq_cctv_key(name) if _ext_attr(r["ext"], "group-title") == "央视" else None
+        if key not in picks:
+            final.append(r)
+            continue
+        if key in done:               # 同一个台原来剩下的备用线路，整条拿掉
+            dropped += 1
+            continue
+        done.add(key)
+        p = picks[key]
+        logo = p["logo"] or logo_of.get(key, "")
+        for u in p["urls"]:
+            final.append({"ext": _extinf(p["name"], "央视", logo), "url": u,
+                          "name": p["name"], "cat": "cn",
+                          "canon": "liuq_" + key, "grp": "央视"})
+
+    for key, p in picks.items():      # 成品里还没有这个台：补上，sort_items 会排到央视组里
+        if key in done:
+            continue
+        for u in p["urls"]:
+            final.append({"ext": _extinf(p["name"], "央视", p["logo"]), "url": u,
+                          "name": p["name"], "cat": "cn",
+                          "canon": "liuq_" + key, "grp": "央视"})
+
+    for r in final:                 # read_dist 读回来的行只带 ext/url，先把 cat 补回去
+        if "cat" not in r:
+            r["cat"] = GROUP_CAT.get(_ext_attr(r["ext"], "group-title")) or "cn"
+        r.setdefault("name", _ext_name(r["ext"]))
+    final = sort_items(final)
+    lines_by_cat, lines_by_group = defaultdict(int), defaultdict(int)
+    for g in final:
+        lines_by_cat[g["cat"]] += 1
+        lines_by_group[item_group(g)] += 1
+    write_dist_bundle(final)
+
+    # 提到主力的地址从备用池里删掉，避免同一个流出现两次
+    unv = os.path.join(DIST, "iptv-unverified.m3u")
+    if os.path.exists(unv):
+        promoted = {u for p in picks.values() for u in p["urls"]}
+        bare = {u.split("?", 1)[0] for u in promoted}
+        keep = [r for r in read_dist(unv)
+                if clean_url(r["url"]) not in promoted
+                and r["url"].split("?", 1)[0] not in bare]
+        with open(unv, "w", encoding="utf-8") as f:
+            f.write("#EXTM3U\n")
+            for r in keep:
+                f.write(r["ext"] + "\n" + r["url"] + "\n")
+        print("  wrote iptv-unverified.m3u: " + str(len(keep)) + " entries")
+
+    names_by_group = defaultdict(set)
+    for c in final:
+        names_by_group[item_group(c)].add(c["name"])
+    print("  央视 LiuQ780（替掉原有 " + str(dropped) + " 条）: " + ", ".join(
+        f'{p["name"]}{"" if p["from_list"] else "(fallback)"}' for p in picks.values()))
+    print("  final: " + str(len(final)) + " lines, " + ", ".join(
+        f"{g} {lines_by_group.get(g, 0)} 条/{len(names_by_group.get(g, ()))} 频道"
+        for g in GROUP_ORDER))
+    return {"lines": len(final),
+            "channels": sum(len(v) for v in names_by_group.values()),
+            "lines_by_cat": lines_by_cat,
+            "lines_by_group": {g: lines_by_group.get(g, 0) for g in GROUP_ORDER},
+            "channels_by_group": {g: len(names_by_group.get(g, ())) for g in GROUP_ORDER}}
+
+
 # ---------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser()
@@ -1367,6 +1616,7 @@ def main():
         stage_build(a.ttfb, a.per_channel)
     if a.stage == "priority":
         enforce_hk_tw_priority()
+        enforce_cctv_from_liuq()
 
 
 if __name__ == "__main__":
