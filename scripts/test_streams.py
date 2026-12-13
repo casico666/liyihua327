@@ -122,7 +122,8 @@ for k, (cid, disp) in SATELLITE.items():
 # ---- 港澳台 ----
 _alias({"翡翠台", "jade", "tvbjade", "无线翡翠台", "tvb翡翠台"}, "tvb_jade", "翡翠台 (TVB)", "hktw", "香港")
 _alias({"明珠台", "pearl", "tvbpearl", "无线明珠台"}, "tvb_pearl", "明珠台 (TVB)", "hktw", "香港")
-_alias({"无线新闻台", "tvb新闻台", "tvbnews", "无线新闻"}, "tvb_news", "无线新闻台", "hktw", "香港")
+_alias({"无线新闻台", "tvb新闻台", "tvbnews", "无线新闻", "tvb无线新闻"},
+       "tvb_news", "无线新闻台", "hktw", "香港")
 _alias({"无线财经资讯台", "tvbfinance", "无线财经"}, "tvb_finance", "无线财经资讯台", "hktw", "香港")
 _alias({"tvbplus", "tvbplus明珠"}, "tvb_plus", "TVB Plus", "hktw", "香港")
 _alias({"凤凰卫视中文台", "凤凰中文", "phoenixtv", "凤凰卫视"}, "phoenix_cn", "凤凰卫视中文台", "hktw", "香港")
@@ -144,7 +145,14 @@ _alias({"东森新闻", "ebcnews"}, "ebc_news", "东森新闻台", "hktw", "台�
 _alias({"东森财经", "ebcfinance"}, "ebc_fin", "东森财经新闻台", "hktw", "台湾")
 _alias({"三立新闻", "setnews"}, "set_news", "三立新闻台", "hktw", "台湾")
 _alias({"三立台湾", "settaiwan"}, "set_tw", "三立台湾台", "hktw", "台湾")
-_alias({"民视新闻", "ftvnews"}, "ftv_news", "民视新闻台", "hktw", "台湾")
+_alias({"民视新闻", "ftvnews", "民视新闻台", "民視新聞台", "民視新聞"},
+       "ftv_news", "民视新闻台", "hktw", "台湾")
+# 2026-12-14：繁体写法的民视各台（民視第一台 / 民視台灣台）原来各自成台，
+# 和简体名重复出现；统一归到一个台，显示名用简体。
+_alias({"民视第一台", "民視第一台", "民视一台", "民視一台"},
+       "ftv_first", "民视第一台", "hktw", "台湾")
+_alias({"民视台湾台", "民視台灣台", "民视台湾", "民視台灣"},
+       "ftv_tw", "民视台湾台", "hktw", "台湾")
 _alias({"民视", "ftv", "民视无线"}, "ftv", "民视无线台", "hktw", "台湾")
 _alias({"台视", "ttv"}, "ttv", "台视", "hktw", "台湾")
 _alias({"中视", "ctv"}, "ctv_tw", "中视", "hktw", "台湾")
@@ -153,6 +161,7 @@ _alias({"公视", "pts", "公视主频"}, "pts", "公视", "hktw", "台湾")
 _alias({"公视新闻", "ptsnews"}, "pts_news", "公视新闻", "hktw", "台湾")
 _alias({"tvbs新闻", "tvbsnews"}, "tvbs_news", "TVBS 新闻台", "hktw", "台湾")
 _alias({"tvbs", "tvbs欢乐台"}, "tvbs", "TVBS 欢乐台", "hktw", "台湾")
+_alias({"tvbs亚洲台", "tvbs亞洲台", "tvbsasia"}, "tvbs_asia", "TVBS 亚洲台", "hktw", "台湾")
 _alias({"年代新闻", "eranews"}, "era_news", "年代新闻台", "hktw", "台湾")
 _alias({"非凡新闻", "ubnnews"}, "ubn_news", "非凡新闻台", "hktw", "台湾")
 _alias({"纬来体育", "vlsports"}, "vl_sports", "纬来体育台", "hktw", "台湾")
@@ -738,7 +747,8 @@ VOD_RELAY = ("/huya/", "live.ottiptv.cc/yy", "metshop.top/huya",
              "/yy/135", "/yy/13", "ottiptv.cc/huya")
 JUNK_RE = re.compile(
     r"(测试|テスト|4K60|HEVC|EAC3|H264|HDR|SDR|AAC|大片|剧场|未删|福利|"
-    r"午夜|轮播|~24H|私服|试用|广告|推广|节目单|更新时间|关于本|请|每日一首)")
+    r"午夜|轮播|~24H|私服|试用|广告|推广|节目单|更新时间|关于本|请|每日一首|"
+    r"支持作者|赞赏|打赏)")
 
 STATION_HINT = re.compile(
     r"(台$|电视台|频道|综合|新闻|公共|都市|科教|文旅|生活|经济|影视|体育|"
