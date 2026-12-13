@@ -175,6 +175,19 @@ CATALOG = [
         ("移动IPTV.m3u", "m3u", "ipv4", "移动 IPTV"),
     ]),
     # ---- ★ Metruee/IPTV4self ----
+    # ---- sting2k1/iptv-aggregator（Cavio 2026-12-13 19:00 第二个新源）
+    # 只收 IPTV_Nodes/CCSH.m3u 这一个文件：4830 条 / 4737 唯一地址，其中 4267 条与我们
+    # 已有的 CCSH/IPTV/live.m3u 完全重合（同一个 CCSH 池的镜像），470 条是这边独有的；
+    # 其余节点文件（IPTV_Nodes/*）是同一批人的分省/分运营商切片，先只跟这一个。
+    ("sting2k1/iptv-aggregator", False, [
+        ("IPTV_Nodes/CCSH.m3u", "m3u", "ipv4", "CCSH 聚合镜像节点"),
+    ]),
+    # ---- LiuQ780/m3utv（Cavio 2026-12-13 19:00 发来的源，要求「取长补短」）
+    # 4473 条 / 4413 唯一地址，其中 1291 条走国内非标端口（808/8081/9003/9000/1935/998…），
+    # 云端测不了、但和 wnhhh 那批国内直连是同一类；https 部分是境外频道聚合。
+    ("LiuQ780/m3utv", False, [
+        ("iptv.m3u8", "m3u", "ipv4", "国内非标端口直连 + 补充台"),
+    ]),
     ("Metruee/IPTV4self", True, [
         ("output/cn.m3u", "m3u", "ipv4", "自测央视/卫视"),
         ("output/iptv.m3u", "m3u", "ipv4", "全量含国际"),

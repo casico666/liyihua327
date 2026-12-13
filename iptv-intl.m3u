@@ -74,7 +74,7 @@ http://170.83.16.50/FRANCE_24/index.m3u8
 #EXTINF:-1 tvg-name="DW English" group-title="国际频道",DW English
 http://170.83.16.50/DW/index.m3u8
 #EXTINF:-1 tvg-name="TRT World" tvg-logo="https://i.imgur.com/g0jPOcC.png" group-title="国际频道",TRT World
-https://av.hellasnet.tv/rst/trt/main_stream.m3u8
+https://dash2.antik.sk/live/test_trt_world_atktv/playlist.m3u8
 #EXTINF:-1 tvg-name="BBC News" group-title="国际频道",BBC News
 https://tvsen1.aynaott.com/shn6jGTk/index.m3u8
 #EXTINF:-1 tvg-name="France 24 English" group-title="国际频道",France 24 English
