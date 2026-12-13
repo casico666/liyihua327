@@ -987,6 +987,8 @@ def stage_build(ttfb_limit=2500, per_channel=2, cap_local=160):
     stats["channels"] = final["lines_by_cat"]
     stats["final_lines"] = final["lines"]
     stats["final_channels"] = final["channels"]
+    stats["lines_by_group"] = final["lines_by_group"]
+    stats["channels_by_group"] = final["channels_by_group"]
 
     with open(os.path.join(WORK, "build-stats.json"), "w", encoding="utf-8") as f:
         json.dump({k: v for k, v in stats.items()}, f, ensure_ascii=False,
@@ -1002,9 +1004,109 @@ def stage_build(ttfb_limit=2500, per_channel=2, cap_local=160):
     return picked, unverified, stats
 
 
-GROUPS = {"cn": "中国大陆", "hktw": "港澳台", "intl": "国际频道"}
-GROUP_CAT = {v: k for k, v in GROUPS.items()}
+# ---------------------------------------------------------------------------
+# 输出分组：央视 → 地方台 → 港澳台 → 国际频道 → 其他（Cavio 2026-12-13 指定顺序）
+# ---------------------------------------------------------------------------
+# cat 仍是地区桶（cn / hktw / intl），分组标题由 group_of() 细算：
+#   cn   → 央视（CCTV 系）或 地方台（各省卫视 + 各省市地方频道）
+#   其他 → 任何落不进前四组的频道（兜底，当前成品里为 0 条）
+GROUP_ORDER = ("央视", "地方台", "港澳台", "国际频道", "其他")
+GROUP_INDEX = {g: i for i, g in enumerate(GROUP_ORDER)}
+GROUP_CAT = {"央视": "cn", "地方台": "cn", "港澳台": "hktw",
+             "国际频道": "intl", "其他": "other"}
+CAT_GROUP = {"cn": "地方台", "hktw": "港澳台", "intl": "国际频道", "other": "其他"}
+GROUPS = GROUP_CAT          # 兼容旧名字（读 group-title 回推 cat 用）
 EPG_CN = "https://live.fanmingming.cn/e.xml"
+
+CCTV_NAME_RE = re.compile(r"(?i)^\s*cctv")
+SATELLITE_IDS = {cid for cid, _disp in SATELLITE.values()}
+
+
+def group_of(cat, sub=None, name="", canon=""):
+    """一个频道该进哪个输出分组（五组之一）"""
+    cat = cat or ""
+    if cat in ("hktw", "intl", "other"):
+        return CAT_GROUP[cat]
+    if (sub == "央视" or CCTV_NAME_RE.match(name or "")
+            or (canon or "").startswith("cctv")):
+        return "央视"
+    if cat == "cn":
+        return "地方台"
+    # 没分类的中文台按地方台收，非中文的才是真「其他」
+    return "地方台" if re.search(r"[\u4e00-\u9fff]", name or "") else "其他"
+
+
+def item_group(c):
+    grp = c.get("grp")
+    if grp in GROUP_INDEX:
+        return grp
+    return group_of(c.get("cat"), c.get("sub"), c.get("name", ""),
+                    c.get("canon", ""))
+
+
+def _cctv_rank(name, canon=""):
+    """央视组内按台号排：CCTV-1 … CCTV-17、5+ 紧跟 5、4K/8K 排最后"""
+    n = name or ""
+    m = re.search(r"cctv[-_ ]?(\d+)", n, re.I)
+    if m:
+        return int(m.group(1)) + (0.1 if re.search(r"cctv[-_ ]?5\s*\+", n, re.I) else 0)
+    if re.search(r"cctv[-_ ]?4k", n, re.I) or (canon or "") == "cctv4k":
+        return 17.3
+    if re.search(r"cctv[-_ ]?8k", n, re.I) or (canon or "") == "cctv8k":
+        return 17.4
+    return 99
+
+
+def _is_satellite(c):
+    """地方台组内：各省卫视（含金鹰/卡酷/哈哈等上星频道）排在各省市地方频道前面"""
+    if c.get("sub") == "卫视":
+        return True
+    if (c.get("canon") or "") in SATELLITE_IDS:
+        return True
+    return (c.get("name") or "").endswith("卫视")
+
+
+def sort_items(items):
+    """按五分组顺序稳定排序（组内相对顺序不变；央视按台号、地方台卫视在前）"""
+    def key(pair):
+        i, c = pair
+        grp = item_group(c)
+        gi = GROUP_INDEX.get(grp, len(GROUP_ORDER) - 1)
+        if grp == "央视":
+            return (gi, _cctv_rank(c.get("name"), c.get("canon")), i)
+        if grp == "地方台":
+            return (gi, 0 if _is_satellite(c) else 1, i)
+        return (gi, 0, i)
+    rows = sorted(enumerate(items), key=key)
+    for _i, c in rows:
+        c["grp"] = item_group(c)
+    return [c for _i, c in rows]
+
+
+def order_items(items):
+    """按 URL 去重后再按五分组顺序排序"""
+    seen, uniq = set(), []
+    for c in items:
+        if c["url"] in seen:
+            continue
+        seen.add(c["url"])
+        uniq.append(c)
+    return sort_items(uniq)
+
+
+def _write_txt_sorted(path, ordered):
+    lines = []
+    for grp in GROUP_ORDER:
+        group = [c for c in ordered if item_group(c) == grp]
+        if not group:
+            continue
+        lines.append(f"{grp},#genre#")
+        for c in group:
+            lines.append(f'{c["name"]},{c["url"]}')
+        lines.append("")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+    print(f"  wrote {os.path.basename(path)}")
 
 
 def write_m3u(path, items, kind):
@@ -1013,11 +1115,8 @@ def write_m3u(path, items, kind):
     if kind in ("cn", "all"):
         head += f' x-tvg-url="{EPG_CN}"'
     lines.append(head)
-    seen = set()
-    for c in items:
-        if c["url"] in seen:
-            continue
-        seen.add(c["url"])
+    ordered = order_items(items)
+    for c in ordered:
         logo = c.get("logo") or ""
         base = logo.rsplit("/", 1)[-1]
         stem = base.rsplit(".", 1)[0]
@@ -1027,47 +1126,36 @@ def write_m3u(path, items, kind):
         logo_s = f' tvg-logo="{logo}"' if ok_logo else ""
         name = c["name"]
         lines.append(f'#EXTINF:-1 tvg-name="{name}"{logo_s} '
-                     f'group-title="{GROUPS[c["cat"]]}",{name}')
+                     f'group-title="{item_group(c)}",{name}')
         lines.append(c["url"])
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
-    print(f"  wrote {os.path.basename(path)}: {len(seen)} entries")
+    print(f"  wrote {os.path.basename(path)}: {len(ordered)} entries")
 
 
 def write_txt(path, items):
-    lines = []
-    for cat in ("cn", "hktw", "intl"):
-        group = items and [c for c in items if c["cat"] == cat] or []
-        if not group:
-            continue
-        lines.append(f"{GROUPS[cat]},#genre#")
-        for c in group:
-            lines.append(f'{c["name"]},{c["url"]}')
-        lines.append("")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines))
-    print(f"  wrote {os.path.basename(path)}")
+    _write_txt_sorted(path, order_items(items))
 
 
 def write_unverified(path, unverified, cap=3):
     """备用线路：在云端测不通、但在国内可能可用的源（geo 限制 / 非标端口 / IPv6）"""
     lines = ['#EXTM3U']
-    order = {"cn": 0, "hktw": 1, "intl": 2}
     rows = []
     for cat, lst in unverified.items():
         for c in lst:
-            rows.append((order[cat], c["name"], c["url"], cat, c["reason"],
-                         c.get("stack", "ipv4")))
+            grp = group_of(cat, c.get("sub"), c["name"], c.get("canon"))
+            rows.append((GROUP_INDEX[grp], c["name"], c["url"], cat, grp,
+                         c["reason"], c.get("stack", "ipv4")))
     rows.sort()
     seen, per = set(), defaultdict(int)
     n = 0
-    for _, name, url, cat, reason, stack in rows:
+    for _gi, name, url, cat, grp, reason, stack in rows:
         if url in seen or per[(cat, name)] >= cap:
             continue
         seen.add(url)
         per[(cat, name)] += 1
         lines.append(f'#EXTINF:-1 tvg-name="{name}" '
-                     f'group-title="{GROUPS[cat]}",{name}')
+                     f'group-title="{grp}",{name}')
         lines.append(url)
         n += 1
     with open(path, "w", encoding="utf-8") as f:
@@ -1128,7 +1216,8 @@ def enforce_hk_tw_priority(priority=None):
         name = _ext_name(r["ext"])
         canon, _disp, cat, _sub = classify(name, r["url"])
         r["name"] = name
-        r["cat"] = GROUP_CAT.get(_ext_attr(r["ext"], "group-title")) or cat or "cn"
+        r["cat"] = cat or GROUP_CAT.get(_ext_attr(r["ext"], "group-title")) or "cn"
+        r["sub"] = _sub
         r["canon"] = canon or "name:" + name
         if r["canon"] in prio_map:
             tgt[r["canon"]].append(r)
@@ -1159,7 +1248,7 @@ def enforce_hk_tw_priority(priority=None):
             if extra:
                 emitted.append(clean_url(extra))
         for u in emitted:
-            final.append({"ext": _extinf(p["name"], GROUPS["hktw"], logo),
+            final.append({"ext": _extinf(p["name"], group_of("hktw"), logo),
                           "url": u, "name": p["name"], "cat": "hktw",
                           "canon": canon})
     missing = [p for p in priority if p["canon"] not in done]
@@ -1176,13 +1265,24 @@ def enforce_hk_tw_priority(priority=None):
         if anchor is None:
             anchor = next((i for i, c in enumerate(final) if c["cat"] == "hktw"),
                           len(final))
-        final.insert(anchor, {"ext": _extinf(p["name"], GROUPS["hktw"], p.get("logo", "")),
+        final.insert(anchor, {"ext": _extinf(p["name"], group_of("hktw"), p.get("logo", "")),
                               "url": p["url"], "name": p["name"],
                               "cat": "hktw", "canon": p["canon"]})
 
+    # 按 Cavio 指定的五分组顺序重排：央视 → 地方台 → 港澳台 → 国际频道 → 其他
+    final = sort_items(final)
     lines_by_cat = defaultdict(int)
+    lines_by_group = defaultdict(int)
     for g in final:
         lines_by_cat[g["cat"]] += 1
+        lines_by_group[item_group(g)] += 1
+
+    def _ext_with_group(ext, grp):
+        """只换 group-title，其它属性（tvg-name / tvg-logo）原样保留"""
+        if 'group-title="' in ext:
+            return re.sub(r'group-title="[^"]*"', 'group-title="' + grp + '"', ext, count=1)
+        head, _sep, tail = ext.partition(",")
+        return head + ' group-title="' + grp + '",' + tail
 
     for kind in ("all", "cn", "hktw", "intl"):
         items = final if kind == "all" else [c for c in final if c["cat"] == kind]
@@ -1193,22 +1293,11 @@ def enforce_hk_tw_priority(priority=None):
             with open(os.path.join(DIST, out), "w", encoding="utf-8") as f:
                 f.write(head + "\n")
                 for c in items:
-                    f.write(c["ext"] + "\n" + c["url"] + "\n")
+                    f.write(_ext_with_group(c["ext"], item_group(c)) + "\n" + c["url"] + "\n")
             print("  wrote " + out + ": " + str(len(items)) + " entries")
 
     for out in ("liyihua327-cool.txt", "iptv-all.txt"):
-        lines = []
-        for cat in ("cn", "hktw", "intl"):
-            items = [c for c in final if c["cat"] == cat]
-            if not items:
-                continue
-            lines.append(GROUPS[cat] + ",#genre#")
-            for c in items:
-                lines.append(c["name"] + "," + c["url"])
-            lines.append("")
-        with open(os.path.join(DIST, out), "w", encoding="utf-8") as f:
-            f.write("\n".join(lines))
-        print("  wrote " + out)
+        _write_txt_sorted(os.path.join(DIST, out), final)
 
     # 已在主力第 1 路的国内直连源不再重复列在备用池
     unv = os.path.join(DIST, "iptv-unverified.m3u")
@@ -1218,20 +1307,43 @@ def enforce_hk_tw_priority(priority=None):
         keep = [r for r in read_dist(unv)
                 if clean_url(r["url"]) not in prio_urls
                 and r["url"].split("?", 1)[0] not in prio_bare]
+        def _pool_group(ext, name):
+            """备用池也按五分组标签走：原来是「中国大陆」的按名字分央视/地方台"""
+            old_grp = _ext_attr(ext, "group-title")
+            if old_grp == "中国大陆":
+                grp = "央视" if CCTV_NAME_RE.match(name) else "地方台"
+            elif old_grp in GROUP_INDEX:
+                grp = old_grp
+            else:
+                grp = group_of("cn", None, name)
+            return _ext_with_group(ext, grp)
+
         with open(unv, "w", encoding="utf-8") as f:
             f.write("#EXTM3U\n")
             for r in keep:
-                f.write(r["ext"] + "\n" + r["url"] + "\n")
+                # 上游偶尔有坏行（名字里自带 group-title 片段），原样保留、不要越改越花
+                if r["ext"].count('group-title="') != 1:
+                    f.write(r["ext"] + "\n" + r["url"] + "\n")
+                    continue
+                f.write(_pool_group(r["ext"], _ext_name(r["ext"])) + "\n" + r["url"] + "\n")
         print("  wrote iptv-unverified.m3u: " + str(len(keep)) + " entries")
 
     names = defaultdict(set)
     for c in final:
         names[c["cat"]].add(c["name"])
+    names_by_group = defaultdict(set)
+    for c in final:
+        names_by_group[item_group(c)].add(c["name"])
     print("  final: " + str(len(final)) + " lines, "
           + str(len(names["cn"]) + len(names["hktw"]) + len(names["intl"])) + " channels")
+    print("  groups: " + ", ".join(
+        f"{g} {lines_by_group.get(g, 0)} 条/{len(names_by_group.get(g, ()))} 频道"
+        for g in GROUP_ORDER))
     return {"lines": len(final),
             "channels": len(names["cn"]) + len(names["hktw"]) + len(names["intl"]),
-            "lines_by_cat": lines_by_cat}
+            "lines_by_cat": lines_by_cat,
+            "lines_by_group": {g: lines_by_group.get(g, 0) for g in GROUP_ORDER},
+            "channels_by_group": {g: len(names_by_group.get(g, ())) for g in GROUP_ORDER}}
 
 
 # ---------------------------------------------------------------------------
