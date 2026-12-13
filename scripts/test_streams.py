@@ -26,6 +26,11 @@ Notes
 -----
 The probe is run from a cloud host (see README) — it filters dead links and slow
 hosts, it does not reproduce a mainland-China home connection.
+
+Two lists are applied after every build / on `--stage priority`, bypassing the
+probe result on purpose:
+  HK_TW_PRIORITY     8 Hong-Kong/Taiwan channels pinned to domestic direct links
+  LIUQ_CCTV_TARGETS  the whole 央视 group taken from LiuQ780/m3utv (Cavio's request)
 """
 
 import argparse
