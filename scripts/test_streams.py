@@ -82,6 +82,10 @@ _alias({"cctv5+", "cctv5plus", "cctv5+"}, "cctv5p", "CCTV-5+ 体育赛事", "cn"
 _alias({"cctv4k", "cctv-4k"}, "cctv4k", "CCTV-4K 超高清", "cn", "央视")
 _alias({"cctv8k"}, "cctv8k", "CCTV-8K", "cn", "央视")
 _alias({"cctv16", "cctv16奥林匹克"}, "cctv16", "CCTV-16 奥林匹克", "cn", "央视")
+# LiuQ780 没有、但 Cavio 要求保留的央视台：显式归到「央视」子组，
+# 免得被 classify 当成未知 cn 台（sub=地方台）时撞上 160 条地方台上限而被挤掉。
+_alias({"cctv文化精品", "文化精品", "cctv文化精品频道"},
+       "cctv_culture", "CCTV文化精品", "cn", "央视")
 _alias({"cgtn", "cgtn英语", "cgtn主频道"}, "cgtn", "CGTN", "intl", "中国国际")
 _alias({"cgtn纪录", "cgtndocumentary"}, "cgtn_doc", "CGTN 纪录", "intl", "中国国际")
 _alias({"cgtn法语", "cgtnfrancais"}, "cgtn_fr", "CGTN 法语", "intl", "中国国际")
