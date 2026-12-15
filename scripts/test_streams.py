@@ -779,9 +779,11 @@ BAD_URL_RE = re.compile(
 #   pick / fallback —— 从 wnhhh 列表取国内直连地址的匹配规则（没有 fixed 时就是第 1 路）
 HK_TW_PRIORITY = [
     # Cavio 2026-12-13 实测最流畅，指定为翡翠台第 1 路主力；原国内直连留作第 2 路。
+    # 2026-12-15 19:00 轮实测旧入口 /stream/live/hlt/ 已 404，Cavio 同意换成同一服务商
+    # 的新入口 /stream/tvb/fct/（200 → stream_0.php → 4.4 MB 真 TS，TTFB ≈ 0.1 s，1080p25）。
     {"canon": "tvb_jade", "name": "翡翠台 (TVB)",
      "keys": ("翡翠台", "tvb翡翠台"),
-     "fixed": "https://cdn3.indevs.in/stream/live/hlt/",
+     "fixed": "https://cdn3.indevs.in/stream/tvb/fct/",
      "backups": ("https://cdn.qd.je/163189.php?id=fct",),
      "pick": r"tsfile/live/1079_1\.m3u8",
      "fallback": "http://218.13.139.26:9901/tsfile/live/1079_1.m3u8?key=txiptv&playlive=1&authid=0"},

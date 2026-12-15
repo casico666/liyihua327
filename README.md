@@ -5,7 +5,7 @@
 > （2026-12-13 19:42 起按本人要求由原来的「中国大陆 / 港澳台 / 国际频道」三分类改为这五组，
 > 线路一条没增没减，只是重新分组、重新排序。）
 
-- **本次生成时间**：2026-12-15 19:00（Asia/Shanghai；**晚间检查换源轮**：刷新上游 79 个文件 →
+- **本次生成时间**：2026-12-15 19:00 **晚间检查换源轮** + 19:45 翡翠台第 1 路补推（Asia/Shanghai；**晚间轮**：刷新上游 79 个文件 →
   对成品全部 460 条线路逐条重测连通性与 TTFB（强制 IPv4；失败与 >1000 ms 的再低并发复测一轮）→
   换掉确认失效 / 明显偏慢的线路 → 重建五分组成品）
 - **上游**：25 个 GitHub 仓库 / 79 个播放列表（其中 22 个是仓库主人加星的活跃源），本次 79 个文件**全部下载成功**
@@ -19,10 +19,12 @@
 - **今晚换源 2 条、删 1 条**：浙江卫视首路 `ali-xwl/channel011080Plxw`（2,270 ms）→ `ali-m-l/channel01/1080p`（640 ms）；
   辽宁卫视第 2 路 metvbox（分片 404）→ `shangyan-livod-cdn` GITV 线（1,744 ms）；
   延边卫视第 1 路 `l.cztvcloud.com/SXxinchang2`（实为新昌流、已串台，今晚分片失败）删除，该台保留吉林网 `stream2.jlntv.cn` 757 ms 一条
-- **翡翠台第 1 路 `https://cdn3.indevs.in/stream/live/hlt/` 今天 404**：两轮复测与 curl 都是 404，不是出口被挡；
-  同一 CDN 的新入口 `https://cdn3.indevs.in/stream/tvb/fct/` 实测 200 + 分片 4.46 MB 可拉。
-  该条是本人指定写死的第 1 路，未经他确认**保持原样未动**；第 2 路 `128.14.206.166/.../jade.flv`（162 ms）、
-  第 3 路 `cdn.qd.je/163189.php?id=fct`（333 ms）都正常，台不会消失
+- **翡翠台第 1 路已换（19:45 补推，本人同意）**：原写死的 `https://cdn3.indevs.in/stream/live/hlt/`
+  今天 404（两轮复测与 curl 都是 404，不是出口被挡），已改成同一服务商的新入口
+  `https://cdn3.indevs.in/stream/tvb/fct/`——实测 200 → `stream_0.php`（1920x1080 25fps）→ 首条分片
+  4.43 MB 真 MPEG-TS，TTFB ≈ 0.11 s；第 2 路 `128.14.206.166/.../jade.flv`（162 ms）、
+  第 3 路 `cdn.qd.je/163189.php?id=fct`（333 ms）不变。**本次补推只动这一条**，
+  其余 458 条线路与五分组顺序逐字节未变
 - **白名单其余 7 条第 1 路未动**：明珠台 indevs mzt（164 ms）、凤凰中文 8445、凤凰资讯 bobohome、
   TVB Plus / 无线新闻 douyincdn（158 / 162 ms）、新唐人亚太 aplive200（461 ms）、美东 HD-NY（261 ms）
 - **央视 38 条 / 20 频道**：仍是 LiuQ780 国内直连（第 1 路移动 `182.126.117.148:808`、第 2 路联通 `60.223.94.153:9003`），
@@ -130,7 +132,7 @@ NBC News NOW、Fox News、TRT World、CGTN（英/纪录/法/西/俄/阿）
 
 | 频道 | 第 1 路（主力） | 备用 |
 |---|---|---|
-| 翡翠台 (TVB) | **`https://cdn3.indevs.in/stream/live/hlt/`**（本人实测最流畅，写死不被覆盖） | 第 2 路：wnhhh 当天的国内直连（今天取到 `http://128.14.206.166/pull-f5.flive.douyincdn.com/live/jade.flv`）；第 3 路 `https://cdn.qd.je/163189.php?id=fct` |
+| 翡翠台 (TVB) | **`https://cdn3.indevs.in/stream/tvb/fct/`**（本人实测最流畅；2026-12-15 19:45 旧入口 hlt 404，换成同服务商新入口，写死不被覆盖） | 第 2 路：wnhhh 当天的国内直连（今天取到 `http://128.14.206.166/pull-f5.flive.douyincdn.com/live/jade.flv`）；第 3 路 `https://cdn.qd.je/163189.php?id=fct` |
 | 明珠台 (TVB) | `https://cdn3.indevs.in/stream/tvb/mzt/stream_0.php`（wnhhh 2026-12-15 版给的新地址，云端实测 200 + 分片可拉、203 ms） | 云端最佳 1 条（`cdn5.163189.xyz/163189/mzt`） |
 | 凤凰卫视中文台 | `http://221.7.175.154:8445/tsfile/live/1020_1.m3u8?key=txiptv&playlive=1&authid=0` | 云端最佳 1 条 |
 | 凤凰卫视资讯台 | `http://bobohome.ignorelist.com:20247/fengshows?id=1.m3u8`（wnhhh 2026-12-15 版换的新地址，非标端口云端测不了） | 云端最佳 1 条（`cdn.qd.je/163189/fhzx`，69 ms 可拉）；原 `221.7.175.154:8445` 的 1021_1 线仍在备用池 |
@@ -142,7 +144,8 @@ NBC News NOW、Fox News、TRT World、CGTN（英/纪录/法/西/俄/阿）
 - 规则写在 `scripts/test_streams.py`（`HK_TW_PRIORITY`）：每次 build 末尾都会从最新的
   `src/wnhhh__iptv-list__iptv.m3u` 重新取这几个台的地址，无条件置顶为第 1 路，
   不会因为「云端非 80/443 端口测不了」被剔回备用池；wnhhh 哪天不提供就退回写死的地址。
-- **翡翠台例外**：第 1 路用 `fixed` 写死为 indevs 的 hlt 源，每日更新**不会**被 wnhhh 覆盖，
+- **翡翠台例外**：第 1 路用 `fixed` 写死为 indevs 的源（2026-12-15 19:45 由 404 的 `hlt` 换成同服务商新入口
+  `https://cdn3.indevs.in/stream/tvb/fct/`），每日更新**不会**被 wnhhh 覆盖，
   原国内直连自动降为第 2 路、`cdn.qd.je` 为第 3 路。
 - **新唐人亚太台（2026-12-13 17:45 新增，本人指定要看）**：官方 `aplive200` 直链用 `fixed` 写死为
   第 1 路，不参与 wnhhh 换源、也不被云端探测结果淘汰。云端实测：主播放列表 200，
@@ -268,7 +271,8 @@ NBC News NOW、Fox News、TRT World、CGTN（英/纪录/法/西/俄/阿）
 - **港台第 1 路（2026-12-13 11:55 / 15:15）**：按本人选择，明珠台 / 凤凰中文 / 凤凰资讯 /
   TVB Plus / 无线新闻台 改用 wnhhh 的国内直连源作第 1 路（详见上一节），原测通线路留作第 2 路；
   翡翠台按本人指定改为 indevs 的 `cdn3.indevs.in/stream/live/hlt/` 作第 1 路
-  （云端验证 200 + 1080p50，分片 4.6 MB 可拉，TTFB ≈ 0.1 s）。
+  （云端验证 200 + 1080p50，分片 4.6 MB 可拉，TTFB ≈ 0.1 s；该入口 2026-12-15 19:00 起 404，
+  19:45 已按本人同意换成同服务商新入口 `https://cdn3.indevs.in/stream/tvb/fct/`）。
 - 因此：**除央视那 38 条（LiuQ780 国内直连）与港台白名单那 8 条的第 1 路外，主力文件里的每一条都是在本次云端实测中真拉到流分片的**；
   备用池里的则是「大概率国内可用、但本次无法验证」，建议在电视上试过再删。
 
