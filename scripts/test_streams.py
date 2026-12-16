@@ -480,6 +480,32 @@ def _first_segment(text: str, base: str):
     return None
 
 
+# 占位流（2026-12-17 早间新增）：两类上游占位能拉到播放列表和分片，原 probe 会误判 ok。
+#   epg.pw  全站转 nosignal：master 变体指向 files4.ott.pm/media/video/nosignal_h264/playlist.m3u8
+#   yang-1989 的 VOD 占位：#EXT-X-PLAYLIST-TYPE:VOD + /__assets/…/seg_00000.bmp 单张静态图
+PLACEHOLDER_HINTS = ("nosignal_h264", "nosignal.m3u8", "/nosignal/")
+IMG_SEG_RE = re.compile(r"\.(bmp|svg)(?:[?#]|$)", re.I)
+
+
+def _placeholder_reason(text, *urls):
+    """这个播放列表/地址是不是占位流（不是真直播）"""
+    for u in urls:
+        if u and any(h in u.lower() for h in PLACEHOLDER_HINTS):
+            return "placeholder_nosignal"
+    if not text:
+        return None
+    low = text.lower()
+    if any(h in low for h in PLACEHOLDER_HINTS):
+        return "placeholder_nosignal"
+    up = text.upper()
+    if "#EXT-X-PLAYLIST-TYPE:VOD" in up:
+        if "/__ASSETS/" in up:
+            return "placeholder_vod"
+        if up.count("#EXTINF") <= 1 and "#EXT-X-ENDLIST" in up and IMG_SEG_RE.search(text):
+            return "placeholder_vod"
+    return None
+
+
 def precheck(url):
     """reasons this sandbox cannot judge a URL at all (recorded, not called dead)"""
     try:
@@ -551,6 +577,10 @@ async def probe(session, url, ttfb_limit=2500, retries=2):
     if _is_playlist(data):
         res["kind"] = "hls"
         text = data.decode("utf-8", "ignore")
+        ph = _placeholder_reason(text, r["final_url"])
+        if ph:
+            res["err"] = ph
+            return res
         variant = _pick_variant(text, r["final_url"])
         media_text, media_base, extra_ms = text, r["final_url"], 0
         if variant:
@@ -574,9 +604,16 @@ async def probe(session, url, ttfb_limit=2500, retries=2):
             except Exception:  # noqa: BLE001
                 res["err"] = "variant_fail"
                 return res
+        ph = _placeholder_reason(media_text, media_base)
+        if ph:
+            res["err"] = ph
+            return res
         seg = _first_segment(media_text, media_base)
         if not seg:
             res["err"] = "no_segment"
+            return res
+        if IMG_SEG_RE.search(seg):      # 分片是 .bmp/.svg 静态图，不是 TS
+            res["err"] = "placeholder_image"
             return res
         try:
             sr = await _get(session, seg, read_bytes=32768, timeout_total=12)
@@ -599,6 +636,10 @@ async def probe(session, url, ttfb_limit=2500, retries=2):
     # direct media stream
     if _looks_html(data, r["ctype"]):
         res["err"] = "html_page"
+        return res
+    if re.search(r"\.mp4(?:[?#]|$)", url, re.I):
+        # 直链 mp4 是点播文件（春晚 / 歌单 / 旧宣传片），不是直播；上游常拿它冒充卫视
+        res["err"] = "vod_video"
         return res
     if len(data) < 188:
         res["err"] = "too_few_bytes"
@@ -760,6 +801,10 @@ STATION_HINT = re.compile(
     r"广播|导视|国际)")
 
 
+# 串台屏蔽：某些上游把「延边卫视」错指到浙江新昌的 SXxinchang2 流（12-13 / 12-15 / 12-16 反复回带）。
+# 只按「频道+地址」这一对剔除，不动真正叫新昌休闲影视的那条。
+CROSS_CONTAM = {"yanbian": ("SXxinchang2",)}
+
 BAD_URL_RE = re.compile(
     r"(\.swf($|\?)|player\.cntv\.cn|live_HLSDRM|\.html?($|\?)|/about1080p|"
     r"\.jpg($|\?)|testvideo|/test/)", re.I)
@@ -806,6 +851,11 @@ HK_TW_PRIORITY = [
     {"canon": "tvb_news", "name": "无线新闻台",
      "keys": ("无线新闻台", "无线新闻", "tvb新闻台"),
      "pick": r"live/wxxw\.flv",
+     # 2026-12-17 早间：wnhhh 把无线新闻改指到 cdn.metvbox.stream 的 HLS（不再是 douyincdn 的 flv），
+     # Cavio 2026-12-13 指定的第 1 路是 douyincdn flv（今早实测仍 200、持续出流），所以 pick 没命中时
+     # 保留 fallback 作第 1 路，wnhhh 的新地址退到第 2 路。
+     "keep_fallback_first": True,
+     "backups": ("https://cdn.qd.je/163189.php?id=wxxw",),
      "fallback": "http://128.14.206.166/pull-f5.flive.douyincdn.com/live/wxxw.flv"},
     # Cavio 2026-12-13 指定要看「新唐人亚太台」：官方 aplive200 直链写死作第 1 路
     # （云端实测 200 + 480p H.264 TS 分片可拉）。美东 HD-NY 1080p 是另一套节目表，
@@ -870,13 +920,14 @@ def load_priority_streams():
         domestic = None
         if spec.get("pick"):
             domestic = next((u for u in urls if re.search(spec["pick"], u)), None)
-        if not domestic and urls:
+        if not domestic and urls and not spec.get("keep_fallback_first"):
             domestic = urls[0]
         domestic = clean_url(domestic or spec["fallback"])
         # fixed 的第 1 路永远优先；国内直连与附加备份按顺序排在第 2/3 路
         primary = clean_url(spec["fixed"]) if spec.get("fixed") else domestic
         backups = []
-        for u in (domestic,) + tuple(spec.get("backups", ())):
+        pool = (domestic,)
+        for u in pool + tuple(spec.get("backups", ())):
             u = clean_url(u)
             if u and u != primary and u not in backups:
                 backups.append(u)
@@ -1086,6 +1137,9 @@ def stage_build(ttfb_limit=2500, per_channel=2, cap_local=160):
             continue
         canon, disp, cat, sub = classify(e["name"], u, e["repo"], e["src"])
         if not canon or not cat:
+            stats["dropped"] += 1
+            continue
+        if any(bad in u for bad in CROSS_CONTAM.get(canon, ())):
             stats["dropped"] += 1
             continue
         stats["classified"] += 1
