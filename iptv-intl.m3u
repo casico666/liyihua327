@@ -2,23 +2,17 @@
 #EXTINF:-1 tvg-name="NBC News NOW" group-title="国际频道",NBC News NOW
 https://plex-xumoent-nbcnn-x17gi.fast.nbcuni.com/live/master_5.m3u8
 #EXTINF:-1 tvg-name="Al Jazeera English" group-title="国际频道",Al Jazeera English
-https://live-hls-web-aja-fa.thehlive.com/AJA/index.m3u8
+https://live-hls-web-aje-fa.thehlive.com/AJE/index.m3u8
 #EXTINF:-1 tvg-name="Al Jazeera English" group-title="国际频道",Al Jazeera English
 https://live-hls-apps-aja-v3-fa.getaj.net/AJA/index.m3u8
 #EXTINF:-1 tvg-name="Sky News" group-title="国际频道",Sky News
 https://d25w9q07b2mtmw.cloudfront.net/live/master_5.m3u8
-#EXTINF:-1 tvg-name="CGTN 俄语" tvg-logo="https://iptv.yang-1989.xyz/logo/CGTN俄语.webp" group-title="国际频道",CGTN 俄语
-https://iptv.yang-1989.xyz/cn/njc2rx.m3u8
 #EXTINF:-1 tvg-name="CGTN 阿语" tvg-logo="https://live.fanmingming.cn/tv/CGTN阿语.png" group-title="国际频道",CGTN 阿语
 https://0472.org/hls/cgtna.m3u8
 #EXTINF:-1 tvg-name="CNN International" group-title="国际频道",CNN International
 https://turnerlive.warnermediacdn.com/hls/live/2023181/toonwest/noslate/VIDEO_1_5128000.m3u8
-#EXTINF:-1 tvg-name="CGTN 纪录" tvg-logo="https://iptv.yang-1989.xyz/logo/CGTN纪录.webp" group-title="国际频道",CGTN 纪录
-https://iptv.yang-1989.xyz/cn/ywbafx.m3u8
 #EXTINF:-1 tvg-name="CGTN 法语" tvg-logo="https://iptv.yang-1989.xyz/logo/CGTN法语.webp" group-title="国际频道",CGTN 法语
-https://iptv.yang-1989.xyz/cn/ux45p7.m3u8
-#EXTINF:-1 tvg-name="CGTN" tvg-logo="https://iptv.yang-1989.xyz/logo/CGTN.webp" group-title="国际频道",CGTN
-https://iptv.yang-1989.xyz/cn/28y4s8.m3u8
+https://francais-liveali.cgtn.com/hls/LSvev95OuFZtKLc6CeKEFYXj220802LSTeV6PO0Ut9r71Uq3k5goCA220802cd/playlist.m3u8
 #EXTINF:-1 tvg-name="Bloomberg TV" group-title="国际频道",Bloomberg TV
 https://bloomberg.com/media-manifest/streams/us.m3u8
 #EXTINF:-1 tvg-name="BBC News" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/BBC_News_2022_%28Alt%29.svg/500px-BBC_News_2022_%28Alt%29.svg.png" group-title="国际频道",BBC News
@@ -78,7 +72,7 @@ https://live1.mediadesk.al/cnatvlive.m3u8
 #EXTINF:-1 tvg-name="BBC News" group-title="国际频道",BBC News
 https://mumbai-edge.smartplaytv.in/BBCNews/index.m3u8
 #EXTINF:-1 tvg-name="Arirang TV" group-title="国际频道",Arirang TV
-https://amdlive-ch01-ctnd-com.akamaized.net/arirang_1ch/smil:arirang_1ch.smil/chunklist_b3256000_sleng.m3u8
+https://amdlive-ch01-g-ctnd-com.akamaized.net/arirang_1gch/smil:arirang_1gch.smil/playlist.m3u8
 #EXTINF:-1 tvg-name="Arirang TV" group-title="国际频道",Arirang TV
 http://amdlive.ctnd.com.edgesuite.net/arirang_1ch/smil:arirang_1ch.smil/chunklist_b2256000_sleng.m3u8
 #EXTINF:-1 tvg-name="Fox News" group-title="国际频道",Fox News
