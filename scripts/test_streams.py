@@ -573,6 +573,18 @@ async def probe(session, url, ttfb_limit=2500, retries=2):
         res["err"] = f"http_{r['status']}"
         return res
 
+    # 占位/报错 mp4 重定向：如 lskk.top 的 token 失效后 301 到 pan.dfkj.live/tokenerror.mp4
+    # （10 秒报错短片，不是直播）；旧 probe 只看原始 URL 是否 .mp4 会把它判成 ok。
+    # 8.134.101.151 自家路径命中占位 aad.mp4 是浏览器 UA 被防刷（播放器 UA 会 302 到真流），
+    # 只有别的中转（如 8.138.7.223/tv/migu3.php）跳到 aad.mp4 才是真占位。
+    final_low = (r["final_url"] or "").lower()
+    if "tokenerror" in final_low:
+        res["err"] = "placeholder_tokenerror"
+        return res
+    if "aad.mp4" in final_low and "8.134.101.151/" not in url:
+        res["err"] = "placeholder_vod"
+        return res
+
     data = r["data"]
     if _is_playlist(data):
         res["kind"] = "hls"
