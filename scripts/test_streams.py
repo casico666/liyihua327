@@ -483,8 +483,8 @@ def _first_segment(text: str, base: str):
 # 占位流（2026-12-17 早间新增）：两类上游占位能拉到播放列表和分片，原 probe 会误判 ok。
 #   epg.pw  全站转 nosignal：master 变体指向 files4.ott.pm/media/video/nosignal_h264/playlist.m3u8
 #   yang-1989 的 VOD 占位：#EXT-X-PLAYLIST-TYPE:VOD + /__assets/…/seg_00000.bmp 单张静态图
-PLACEHOLDER_HINTS = ("nosignal_h264", "nosignal.m3u8", "/nosignal/")
-IMG_SEG_RE = re.compile(r"\.(bmp|svg)(?:[?#]|$)", re.I)
+PLACEHOLDER_HINTS = ("nosignal_h264", "nosignal.m3u8", "/nosignal/", "yang-1989.xyz")  # 2026-12-19 晚增 yang-1989.xyz：「Relay」占位流分片是轮换静态图（jpg/ico/gif/avif）
+IMG_SEG_RE = re.compile(r"\.(bmp|svg|ico|gif|avif)(?:[?#]|$)", re.I)  # 2026-12-19 晚增 ico/gif/avif：yang-1989「Relay」占位分片（.jpg 不能按后缀拦，indevs fct/mzt 的真分片也叫 .jpg）
 
 
 def _placeholder_reason(text, *urls):
