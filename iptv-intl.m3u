@@ -22,7 +22,7 @@ https://tvf-tvfm.otteravision.com/tvf/tvfm/tvfm_720.m3u8
 #EXTINF:-1 tvg-name="Sky News" group-title="国际频道",Sky News
 https://d25w9q07b2mtmw.cloudfront.net/live/master_5.m3u8
 #EXTINF:-1 tvg-name="France 24 English" group-title="国际频道",France 24 English
-https://live.france24.com/hls/live/2037218/F24_EN_HI_HLS/master_2300.m3u8
+https://france24.lls.pbs.org/index.m3u8
 #EXTINF:-1 tvg-name="ABC News Live" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png" group-title="国际频道",ABC News Live
 https://abcnews-livestreams.akamaized.net/out/v1/6a597119dbd5428a82dc11a2f514a1a2/abcn-live-10-cmaf-manifest/abcn-live-10-index.m3u8
 #EXTINF:-1 tvg-name="Bloomberg TV" group-title="国际频道",Bloomberg TV
@@ -56,7 +56,7 @@ http://88.212.15.50/live/test_cnn_1200_atk/playlist.m3u8
 #EXTINF:-1 tvg-name="CGTN 俄语" group-title="国际频道",CGTN 俄语
 https://russian-liveali.cgtn.com/hls/LSvexABhNipibK5KRuUkvHZ7220802LSTeze9o8tdFXMHsb1VosgoT220802cd/playlist.m3u8
 #EXTINF:-1 tvg-name="CGTN 纪录" group-title="国际频道",CGTN 纪录
-https://english-livetx.cgtn.com/hls/yypdjlctzb_hd.m3u8
+https://hlspackager.akamaized.net/live/DB/CGTN_DOCUMENTARY/HLS/CGTN_DOCUMENTARY.m3u8
 #EXTINF:-1 tvg-name="CNN International" group-title="国际频道",CNN International
 https://ds2c506obo7m8.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-7zjq3tdqasbg8/51afc09f-23c7-44d8-b866-8c4669d00460/1.m3u8
 #EXTINF:-1 tvg-name="CGTN 纪录" group-title="国际频道",CGTN 纪录
@@ -72,7 +72,7 @@ https://dash2.antik.sk/live/test_bbc_world/playlist.m3u8
 #EXTINF:-1 tvg-name="BBC News" group-title="国际频道",BBC News
 https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/bbc_news/live.livx/playlist.m3u8
 #EXTINF:-1 tvg-name="TRT World" group-title="国际频道",TRT World
-https://av.hellasnet.tv/rst/trt/main_stream.m3u8
+https://dash2.antik.sk/live/test_trt_world_atktv/playlist.m3u8
 #EXTINF:-1 tvg-name="Arirang TV" group-title="国际频道",Arirang TV
 https://amdlive-ch01-g-ctnd-com.akamaized.net/arirang_1gch/smil:arirang_1gch.smil/playlist.m3u8
 #EXTINF:-1 tvg-name="VOA" group-title="国际频道",VOA
