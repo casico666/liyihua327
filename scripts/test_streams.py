@@ -141,6 +141,10 @@ _alias({"rthk31", "港台31"}, "rthk31", "RTHK 31", "hktw", "香港")
 _alias({"rthk32", "港台32"}, "rthk32", "RTHK 32", "hktw", "香港")
 _alias({"rthk33", "港台33"}, "rthk33", "RTHK 33", "hktw", "香港")
 _alias({"rthk34", "港台34"}, "rthk34", "RTHK 34", "hktw", "香港")
+# 2026-12-22 晚：Now新聞台 被 raymondchanzip-cell/IPTV-Auto-Update 的 cn 文件提示误归大陆，
+# 这里显式归港澳台（之前只有 losaikit 等 hk 文件里的同名条目被归对）。
+_alias({"now新聞台", "now新闻台", "now新聞", "now新闻", "nownews"},
+       "now_news", "Now新聞台", "hktw", "香港")
 _alias({"澳视澳门", "澳门澳视", "tdm", "澳视"}, "tdm", "澳视澳门", "hktw", "澳门")
 _alias({"澳门莲花", "莲花卫视", "lotus"}, "lotus", "澳门莲花卫视", "hktw", "澳门")
 _alias({"中天新闻", "ctinews", "中天新闻台"}, "cti_news", "中天新闻台", "hktw", "台湾")
