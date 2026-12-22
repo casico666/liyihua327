@@ -1038,6 +1038,21 @@ def liuq_cctv_key(name):
     return ("CCTV%d+" % int(m.group(1))) if m.group(2) else ("CCTV%d" % int(m.group(1)))
 
 
+# LiuQ780 列表 2026-12-22 起在每台最前面放了它自己本机 Docker 代理的地址
+# （http://host.docker.internal:5000/stream/default/<hash>/index.m3u8），
+# 出了那台机器就解析不了 / 连不上，不能当 Cavio 家电视的第 1 路，挑线时跳过。
+_LIUQ_LOCAL_HOSTS = ("localhost", "host.docker.internal", "0.0.0.0", "::1")
+
+
+def _liuq_usable(u):
+    h = _host(u).lower()
+    if not h or h in _LIUQ_LOCAL_HOSTS:
+        return False
+    if h.startswith("127.") or h.endswith((".localhost", ".local", ".internal")):
+        return False
+    return True
+
+
 def load_liuq_cctv():
     """{台号: {"urls": [...], "logo": ""}}，按 LiuQ780 列表原顺序、按 URL 去重"""
     out = {}
@@ -1054,7 +1069,8 @@ def load_liuq_cctv():
             e = out.setdefault(key, {"urls": [], "logo": ""})
             for u in state["urls"]:
                 u = clean_url(u)
-                if u.startswith("http") and u not in e["urls"]:
+                if (u.startswith("http") and u not in e["urls"]
+                        and _liuq_usable(u)):
                     e["urls"].append(u)
             if not e["logo"] and state["logo"]:
                 e["logo"] = state["logo"]
