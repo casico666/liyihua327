@@ -1810,8 +1810,6 @@ https://hrtv.118138.xyz/hr/6b6Z56Wl5pe25Luj.m3u8
 #EXTINF:-1 tvg-name="龙祥电影" group-title="港澳台",龙祥电影
 http://31.43.191.125:8080/vip6821768502490/6c17bae55394/34825
 #EXTINF:-1 tvg-name="ABC News Live" group-title="国际频道",ABC News Live
-https://abcnews-livestreams.akamaized.net/out/v1/173a6e46d5c5423d9611bc7fb7899c73/abcn-live-05-cmaf-manifest/abcn-live-05-index.m3u8
-#EXTINF:-1 tvg-name="ABC News Live" group-title="国际频道",ABC News Live
 https://abcnews-livestreams.akamaized.net/out/v1/4122fc2fd19e4064861b3c6a096286fb/abcn-live-09-cmaf-manifest/abcn-live-09-index.m3u8
 #EXTINF:-1 tvg-name="ABC News Live" group-title="国际频道",ABC News Live
 https://abcnews-livestreams.akamaized.net/out/v1/42a9b78d0a1f4b6599bbdfb1ae512bc4/abcn-live-01-cmaf-manifest/abcn-live-01-index.m3u8
@@ -1833,8 +1831,6 @@ http://125.227.210.55:8165/VideoInput/play.ts
 http://23.237.104.106:8080/USA_BBC_NEWS/index.m3u8
 #EXTINF:-1 tvg-name="BBC News" group-title="国际频道",BBC News
 https://hami.gxdx.org/hami/1527.m3u8?key=0a91c689988e5000119015531abd677ea1ecaf0b674350d7&direct=1
-#EXTINF:-1 tvg-name="BBC One" group-title="国际频道",BBC One
-https://r.eu.cdn-redge.media/livehls/oeu/mt/live/bbc_one/live.livx/playlist.m3u8
 #EXTINF:-1 tvg-name="BBC World Service" group-title="国际频道",BBC World Service
 http://a.files.bbci.co.uk/media/live/manifesto/audio/simulcast/hls/nonuk/sbr_low/ak/bbc_world_service.m3u8
 #EXTINF:-1 tvg-name="Bloomberg TV" group-title="国际频道",Bloomberg TV
