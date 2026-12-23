@@ -88,7 +88,7 @@ _alias({"cctv文化精品", "文化精品", "cctv文化精品频道"},
        "cctv_culture", "CCTV文化精品", "cn", "央视")
 _alias({"cgtn", "cgtn英语", "cgtn主频道"}, "cgtn", "CGTN", "intl", "中国国际")
 _alias({"cgtn纪录", "cgtndocumentary"}, "cgtn_doc", "CGTN 纪录", "intl", "中国国际")
-_alias({"cgtn法语", "cgtnfrancais"}, "cgtn_fr", "CGTN 法语", "intl", "中国国际")
+_alias({"cgtn法语", "cgtnfrancais", "cgtnfrench"}, "cgtn_fr", "CGTN 法语", "intl", "中国国际")
 _alias({"cgtn西语", "cgtnespanol"}, "cgtn_es", "CGTN 西语", "intl", "中国国际")
 _alias({"cgtn俄语", "cgtnrussian"}, "cgtn_ru", "CGTN 俄语", "intl", "中国国际")
 _alias({"cgtn阿语", "cgtnarabic"}, "cgtn_ar", "CGTN 阿语", "intl", "中国国际")
@@ -819,7 +819,12 @@ STATION_HINT = re.compile(
 
 # 串台屏蔽：某些上游把「延边卫视」错指到浙江新昌的 SXxinchang2 流（12-13 / 12-15 / 12-16 反复回带）。
 # 只按「频道+地址」这一对剔除，不动真正叫新昌休闲影视的那条。
-CROSS_CONTAM = {"yanbian": ("SXxinchang2",)}
+CROSS_CONTAM = {"yanbian": ("SXxinchang2",),
+                # vbskycn / suxuang 等把 CGTN Spanish 的 espanol-liveali 错标成「CGTN法语」（12-23 核过）
+                "cgtn_fr": ("espanol-liveali",),
+                # iptv-org 的 NOW News USA/Spanish/Arabic（nowtelly.com）被前缀别名 now_news 误归成 Now新聞台
+                # （12-23 核实不是 Now TV 新闻台）；只留 163189 的 Now新聞台
+                "now_news": ("nowtelly.com",)}
 
 BAD_URL_RE = re.compile(
     r"(\.swf($|\?)|player\.cntv\.cn|live_HLSDRM|\.html?($|\?)|/about1080p|"
