@@ -822,6 +822,12 @@ STATION_HINT = re.compile(
 CROSS_CONTAM = {"yanbian": ("SXxinchang2",),
                 # vbskycn / suxuang 等把 CGTN Spanish 的 espanol-liveali 错标成「CGTN法语」（12-23 核过）
                 "cgtn_fr": ("espanol-liveali",),
+                # 12-25 早：cyccdma-jim / suxuang 又把同一条 espanol-liveali 标成「CGTN阿语」，
+                # 去重后把真正的「CGTN 西语」挤掉；阿语用它自己的 0472.org/hls/cgtna.m3u8
+                "cgtn_ar": ("espanol-liveali",),
+                # iptv-org uk.m3u / Metruee 的「Sky News Weather」是另一个台（天气频道轮播），
+                # 被前缀别名 sky_news 归进 Sky News；12-25 早把它的 2 路挤掉了（真正的 Sky News 只留 cloudfront 那条）
+                "sky_news": ("weather_loop",),
                 # iptv-org 的 NOW News USA/Spanish/Arabic（nowtelly.com）被前缀别名 now_news 误归成 Now新聞台
                 # （12-23 核实不是 Now TV 新闻台）；只留 163189 的 Now新聞台
                 "now_news": ("nowtelly.com",)}
