@@ -14,8 +14,8 @@
   ② `sky_news` 屏蔽 iptv-org uk.m3u / Metruee 的 `weather_loop`（Sky News Weather 是另一个台，把 Sky News 的第 2 路挤掉了）
 - **上游**：25 个 GitHub 仓库 / 79 个播放列表（其中 22 个是仓库主人加星的活跃源），本次 77/79 下载成功（12.5 MB；`doulinwan/aptv-live` 的 `out/tv.m3u`、`out/tv.txt` 404）
 - **本轮全量实测（29,372 个唯一地址）**：首轮可拉 3,613 → 两轮瞬时失败重试 → 5,156 → 低并发复测 126 条救回 61 → **5,217 可拉**；
-  非标端口 12,344、connect_error 4,657、timeout 1,992、html_page 1,312、http_403 935、http_404 483、too_few_bytes 420、`vod_video` 260、
-  纯 IPv6 258、不支持协议 240、`placeholder_nosignal` 184、segment_fail 177、variant_fail 170、http_429 137、http_502 105、
+  非标端口 12,344、connect_error 4,591、timeout 1,998、html_page 1,312、http_403 935、http_404 483、too_few_bytes 420、`vod_video` 260、
+  纯 IPv6 258、不支持协议 240、`placeholder_nosignal` 184、segment_fail 176、variant_fail 168、http_429 137、http_502 105、
   variant_http_451 95、`segment_http_404` 76、`placeholder_tokenerror` 50、http_660 36 等
 - **抽查**：随机 20 条两轮（跳过央视 LiuQ780 组与 8 条港台白名单第 1 路，候选池 392 条）→ seed 20261226 **20/20 = 100%**、seed 20261227 **20/20 = 100%**，合计 **40/40 = 100%**
 - **与上一版对比**（2026-12-24 19:00 晚间：439 条 / 263 频道，`2b6e3b2`）：**438 条 / 269 个频道**（线路 −1、频道 +6；321 条 URL 不变、118 条换掉或删除、117 条新增）
