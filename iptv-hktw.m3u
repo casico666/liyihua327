@@ -109,14 +109,10 @@ https://cdn.qd.je/163189.php?id=rthk32
 http://128.14.206.166/pull-f5.flive.douyincdn.com/live/viu.flv
 #EXTINF:-1 tvg-name="HOY TV (77)" group-title="港澳台",HOY TV (77)
 http://128.14.206.166/pull-f5.flive.douyincdn.com/live/hoy77.flv
-#EXTINF:-1 tvg-name="中天新闻台" tvg-logo="https://gh-proxy.com/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/%E4%B8%AD%E5%A4%A9%E6%96%B0%E9%97%BB%E5%8F%B0.png" group-title="港澳台",中天新闻台
-http://128.14.206.166/pull-f5.flive.douyincdn.com/live/ztxw.flv
 #EXTINF:-1 tvg-name="HOY资讯台" tvg-logo="https://epg.112114.xyz/logo/HOY 資訊台.png" group-title="港澳台",HOY资讯台
 https://cdn.qd.je/163189/hoy78
 #EXTINF:-1 tvg-name="台视" tvg-logo="https://gh-proxy.com/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/%E5%8F%B0%E8%A7%86.png" group-title="港澳台",台视
 http://38.64.72.148/hls/modn/list/4013/chunklist0.m3u8
-#EXTINF:-1 tvg-name="HOY IBC (76)" group-title="港澳台",HOY IBC (76)
-https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/709270.m3u8
 #EXTINF:-1 tvg-name="纬来育乐台" tvg-logo="https://gh-proxy.com/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/%E7%BA%AC%E6%9D%A5%E8%82%B2%E4%B9%90%E5%8F%B0.png" group-title="港澳台",纬来育乐台
 https://live.catvod.com/live.php?id=videolandmax
 #EXTINF:-1 tvg-name="东森洋片台" tvg-logo="https://gh-proxy.com/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/%E4%B8%9C%E6%A3%AE%E6%B4%8B%E7%89%87%E5%8F%B0.png" group-title="港澳台",东森洋片台
@@ -137,8 +133,6 @@ https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/708707.m3u8
 https://cdn.qd.je/163189.php?id=rthk31
 #EXTINF:-1 tvg-name="Now新聞台" group-title="港澳台",Now新聞台
 http://cdn5.163189.xyz/163189/now
-#EXTINF:-1 tvg-name="RTHK 33" group-title="港澳台",RTHK 33
-https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/709494.m3u8
 #EXTINF:-1 tvg-name="台视新闻台" tvg-logo="https://gh-proxy.com/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/%E5%8F%B0%E8%A7%86%E6%96%B0%E9%97%BB%E5%8F%B0.png" group-title="港澳台",台视新闻台
 http://38.64.72.148/hls/modn/list/4013/playlist.m3u8
 #EXTINF:-1 tvg-name="TVB娱乐新闻台" group-title="港澳台",TVB娱乐新闻台
@@ -153,8 +147,6 @@ http://r.jdshipin.com/thuYX
 http://live-350k.streamingfast.net/hls-live/goodtv/_definst_/liveevent/live-ch2-1.m3u8
 #EXTINF:-1 tvg-name="好消息电视台" tvg-logo="https://epg.112114.xyz/logo/%E5%A5%BD%E6%B6%88%E6%81%AF.png" group-title="港澳台",好消息电视台
 http://live-350k.streamingfast.net/hls-live/goodtv/_definst_/liveevent/live-ch1-1.m3u8
-#EXTINF:-1 tvg-name="RTHK 34" group-title="港澳台",RTHK 34
-https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/708892.m3u8
 #EXTINF:-1 tvg-name="新唐人亚太台" group-title="港澳台",新唐人亚太台
 https://live.ntdtv.com/aplive200/playlist.m3u8
 #EXTINF:-1 tvg-name="新唐人美东" tvg-logo="https://i.imgur.com/iyFXcDy.png" group-title="港澳台",新唐人美东
@@ -202,7 +194,7 @@ http://ezc.xtvantsc.xyz/litv.php?id=4gtv-4gtv048
 #EXTINF:-1 tvg-name="民视第一台" tvg-logo="https://apl-hamivideo.cdn.hinet.net/HamiVideo/getHamiVideoImg.php?imageId=sourceImages@Live@33@1535.png" group-title="港澳台",民视第一台
 https://hami.gxdx.org/hami/1535.m3u8?key=0a91c689988e5000119015531abd677ea1ecaf0b674350d7&direct=1
 #EXTINF:-1 tvg-name="TVBS新聞台" tvg-logo="https://epg.iill.top/logo/TVBS新闻.png" group-title="港澳台",TVBS新聞台
-http://ezc.xtvantsc.xyz/litv.php?id=4gtv-4gtv072
+https://hami.gxdx.org/hami/1560.m3u8?key=0a91c689988e5000119015531abd677ea1ecaf0b674350d7&direct=1
 #EXTINF:-1 tvg-name="鏡電視新聞台" group-title="港澳台",鏡電視新聞台
 http://ezc.xtvantsc.xyz/litv.php?id=4gtv-4gtv075
 #EXTINF:-1 tvg-name="香港卫视" tvg-logo="https://gh-proxy.com/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/%E9%A6%99%E6%B8%AF%E5%8D%AB%E8%A7%86.png" group-title="港澳台",香港卫视
@@ -211,8 +203,6 @@ http://8.134.101.151/hks
 https://10.fast.hidns.vip/163189/viu6/
 #EXTINF:-1 tvg-name="卫视中文台" group-title="港澳台",卫视中文台
 https://cdn4.skygo.mn/live/disk1/Star/HLSv3-FTA/Star.m3u8
-#EXTINF:-1 tvg-name="民视影剧台" tvg-logo="https://gh-proxy.com/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/%E6%B0%91%E8%A7%86%E5%BD%B1%E5%89%A7%E5%8F%B0.png" group-title="港澳台",民视影剧台
-https://hrtv.118138.xyz/hr/5rCR6KeG5b2x5Ymn.m3u8
 #EXTINF:-1 tvg-name="东森综合台" tvg-logo="https://gh-proxy.com/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/%E4%B8%9C%E6%A3%AE%E7%BB%BC%E5%90%88%E5%8F%B0.png" group-title="港澳台",东森综合台
 https://hrtv.118138.xyz/hr/5Lic5qOu57u85ZCI.m3u8
 #EXTINF:-1 tvg-name="東森財經新聞台" group-title="港澳台",東森財經新聞台
