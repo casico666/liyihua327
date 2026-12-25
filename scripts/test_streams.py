@@ -827,7 +827,8 @@ CROSS_CONTAM = {"yanbian": ("SXxinchang2",),
                 "cgtn_ar": ("espanol-liveali",),
                 # iptv-org uk.m3u / Metruee 的「Sky News Weather」是另一个台（天气频道轮播），
                 # 被前缀别名 sky_news 归进 Sky News；12-25 早把它的 2 路挤掉了（真正的 Sky News 只留 cloudfront 那条）
-                "sky_news": ("weather_loop",),
+                # 12-26 早：Metruee 的「Sky News Arabia」(skynewsarabia.com) 是阿拉伯语台，被前缀别名归进 Sky News → 屏蔽
+                "sky_news": ("weather_loop", "skynewsarabia"),
                 # iptv-org 的 NOW News USA/Spanish/Arabic（nowtelly.com）被前缀别名 now_news 误归成 Now新聞台
                 # （12-23 核实不是 Now TV 新闻台）；只留 163189 的 Now新聞台
                 "now_news": ("nowtelly.com",)}
