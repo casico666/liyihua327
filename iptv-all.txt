@@ -115,7 +115,7 @@ CCTV文化精品,https://live.264788.xyz/channel/yangshiwenhuajingpin?streamid=b
 江西卫视,https://shangyan-livod-cdn.cmsrict.com/gitv_live/G_JIANGXI-HQ/G_JIANGXI-HQ.m3u8
 山西卫视,https://shangyan-livod-cdn.cmsrict.com/gitv_live/G_SHANXI-HQ/G_SHANXI-HQ.m3u8
 海峡卫视,https://10.fast.hidns.vip/163189/hxws/
-江苏卫视,http://8.138.7.223/tv/jsws4k.php
+江苏卫视,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_JIANGSU-HQ/G_JIANGSU-HQ.m3u8
 辽宁卫视,http://8.138.7.223/tv/xxqg1.php?id=lnws
 安徽卫视,https://shangyan-livod-cdn.cmsrict.com/gitv_live/G_ANHUI-HQ/G_ANHUI-HQ.m3u8
 东方卫视,http://8.138.7.223/tv/xxqg1.php?id=dfws
@@ -410,6 +410,7 @@ CBS News,https://dai.google.com/linear/hls/pa/event/K_2aA7OVRTacJJli1oSi8w/strea
 Al Jazeera English,https://live-hls-web-aje-fa.thehlive.com/AJE/index.m3u8
 CBS News,https://lineup.cbsivideo.com/playout/c1ed69db-6b71-4581-a937-a70ab4089f8a/index.m3u8
 CGTN 法语,https://francais-liveali.cgtn.com/hls/LSvev95OuFZtKLc6CeKEFYXj220802LSTeV6PO0Ut9r71Uq3k5goCA220802cd/playlist.m3u8
+CGTN 法语,https://amg01314-cgtn-amg01314c2-rakuten-us-1319.playouts.now.amagi.tv/cgtn-fr-rakuten/playlist.m3u8
 Fox News,https://radiovid.foxnews.com/hls/live/661547/RADIOVID/index.m3u8
 Bloomberg TV,https://liveprodusphoenixeast.akamaized.net/USPhx-HD/Channel-TX-USPhx-AWS-virginia-1/Source-USPhx-16k-1-s6lk2-BP-07-02-81ykIWnsMsg_live.m3u8
 CNN Headline News,https://amg01918-cnnus-amg01918c1-vizio-us-1813.playouts.now.amagi.tv/playlist/amg01918-cnnus-cnnheadlines-vizious/playlist.m3u8
