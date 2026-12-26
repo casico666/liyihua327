@@ -326,9 +326,9 @@ TRT World（`av.hellasnet.tv` 连接失败）、CNN Headline News 掉台；CGTN 
 `python3 scripts/test_streams.py --stage probe --conc 60`（28,964 个唯一地址，分 5 段断点续跑，首轮可拉 3,323）→
 `work/retry-1227.py` / `retry-1227b.py`（conc 100 / 120）两轮瞬时失败重试 → 4,745 →
 早间网络抖动，`work/rescue-1227.py`（并发 8 → 4）按 `rescue-1227-cands.py` 的掉线 / 缺线 canon 候选 215 条 + 按频道名的掉台 / 缺线候选 125 条 + 4gtv 与 FTV 12 条低并发复测，共 352 条救回 74 条 → 4,819 →
-`--stage build` 首轮 427 条 / 257 频道 → rescue b/c 后 436 条 / 263 频道 → 发现湖南卫视第 2 路混入快手点播录播 `txmov2.a.kwimgs.com/bs3/video-hls/…`（3.5 小时、2,096 段、`#EXT-X-ENDLIST`）→
-给 `scripts/test_streams.py` 的 `VOD_RELAY` / `_placeholder_reason` 加 `kwimgs.com/bs3/video-hls` → `placeholder_vod`，单条重測判假 → 重 build 最终 **436 条 / 263 频道**（湖南卫视第 2 路回到芒果 `HNWSZGST` 663 ms）。
-首轮 build 427 / 257（央视 19、地方台 132、港澳台 79、国际 27）→ rescue a 后 432 / 262 → rescue b 后 436 / 263 → 拦 kwimgs 后仍 436 / 263。
+`--stage build` 首轮 399 条 / 238 频道（央视 35/18、地方台 232/132、港澳台 91/64、国际 41/24）→ rescue a 后重 build 427 / 257（央视 36/19、地方台 232/132、港澳台 112/79、国际 47/27）→ rescue b 后 432 / 262（38/20、234/135、113/80、47/27）→ rescue c 后 436 / 263（38/20、234/135、117/81、47/27）→
+发现湖南卫视第 2 路混入快手点播录播 `txmov2.a.kwimgs.com/bs3/video-hls/…`（3.5 小时、2,096 段、`#EXT-X-ENDLIST`）→
+给 `scripts/test_streams.py` 的 `VOD_RELAY` / `_placeholder_reason` 加 `kwimgs.com/bs3/video-hls` → `placeholder_vod`，单条重测判假 → 重 build 最终 **436 条 / 263 频道**（湖南卫视第 2 路回到芒果 `HNWSZGST` 663 ms）。
 
 上一轮 12-26 早间全量流程：把上一版 `dist/` 从 `.tmp/liyihua327`（`9fe972e`）备份到 `work/dist-before-0600-1226/` → 删 `work/results.json` 清缓存 →
 `python3 scripts/fetch_sources.py`（**77/79 成功，12.2 MB**，`doulinwan/aptv-live/out/tv.m3u` 与 `out/tv.txt` 404 沿用旧缓存）→
