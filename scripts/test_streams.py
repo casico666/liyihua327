@@ -453,6 +453,25 @@ def _looks_html(b: bytes, ctype: str) -> bool:
     return any(head.startswith(m) for m in (b"<!doctype", b"<html", b"<head"))
 
 
+PLAYER_UA = "VLC/3.0.20 LibVLC/3.0.20"
+
+
+async def _player_redirect_ok(session, url):
+    """浏览器 UA 被防盗链 302 到 aad/add.mp4 的源，用播放器 UA 再看一次：
+    302 目标是真流（非 .mp4）则 True，否则（仍 .mp4 / 空 Location / 出错）False。"""
+    try:
+        async with session.get(url, headers={"User-Agent": PLAYER_UA, "Accept": "*/*"},
+                               allow_redirects=False,
+                               timeout=aiohttp.ClientTimeout(total=8, connect=5,
+                                                             sock_read=5)) as r:
+            loc = r.headers.get("Location") or r.headers.get("location") or ""
+            if r.status in (301, 302, 303, 307, 308) and loc:
+                return not re.search(r"\.mp4(?:[?#]|$)", loc.lower())
+            return False
+    except Exception:  # noqa: BLE001
+        return False
+
+
 async def _get(session, url, read_bytes=65536, timeout_total=10):
     t0 = time.perf_counter()
     async with session.get(url, headers=HDRS, allow_redirects=True,
@@ -487,7 +506,7 @@ def _first_segment(text: str, base: str):
 # 占位流（2026-12-17 早间新增）：两类上游占位能拉到播放列表和分片，原 probe 会误判 ok。
 #   epg.pw  全站转 nosignal：master 变体指向 files4.ott.pm/media/video/nosignal_h264/playlist.m3u8
 #   yang-1989 的 VOD 占位：#EXT-X-PLAYLIST-TYPE:VOD + /__assets/…/seg_00000.bmp 单张静态图
-PLACEHOLDER_HINTS = ("nosignal_h264", "nosignal.m3u8", "/nosignal/", "yang-1989.xyz")  # 2026-12-19 晚增 yang-1989.xyz：「Relay」占位流分片是轮换静态图（jpg/ico/gif/avif）
+PLACEHOLDER_HINTS = ("nosignal_h264", "nosignal.m3u8", "/nosignal/", "yang-1989.xyz", "error_account_pirated", "darwinchow.com/status")  # 2026-12-19 晚增 yang-1989.xyz：「Relay」占位流分片是轮换静态图；2026-12-26 晚增 darwinchow 报错片（live.264788.xyz 整站 302）
 IMG_SEG_RE = re.compile(r"\.(bmp|svg|ico|gif|avif)(?:[?#]|$)", re.I)  # 2026-12-19 晚增 ico/gif/avif：yang-1989「Relay」占位分片（.jpg 不能按后缀拦，indevs fct/mzt 的真分片也叫 .jpg）
 
 
@@ -588,6 +607,10 @@ async def probe(session, url, ttfb_limit=2500, retries=2):
     if "aad.mp4" in final_low and "8.134.101.151/" not in url:
         res["err"] = "placeholder_vod"
         return res
+    # 2026-12-26 晚增：live.264788.xyz 整站 302 到 error_account_pirated.mp4（任何 UA 都是报错片）
+    if "error_account_pirated" in final_low or "darwinchow.com/status/" in final_low:
+        res["err"] = "placeholder_pirated"
+        return res
 
     data = r["data"]
     if _is_playlist(data):
@@ -660,6 +683,17 @@ async def probe(session, url, ttfb_limit=2500, retries=2):
     if len(data) < 188:
         res["err"] = "too_few_bytes"
         return res
+    # 2026-12-26 晚增：原始 URL 不是 .mp4，但重定向后落到 .mp4 直链——快手点播片段
+    # （206.187.210.30/sf/yt.php → djvod.ndcimgs.com 12s 样片，所有台同一条）、
+    # GitHub raw new.mp4 30s 循环（my5353.com/dsxw）等都是点播占位，不是直播。
+    # 例外：同主机的 aad.mp4/add.mp4（8.134.101.151、8.138.7.223）只是桌面浏览器 UA 的
+    # 防盗链占位——用播放器 UA 再请求一次，302 到真流（非 .mp4）才算 ok，否则占位。
+    final_low2 = (r["final_url"] or "").lower()
+    if re.search(r"\.mp4(?:[?#]|$)", final_low2):
+        same_host = (urlparse(url).hostname == urlparse(r["final_url"]).hostname)
+        if not (same_host and await _player_redirect_ok(session, url)):
+            res["err"] = "placeholder_vod"
+            return res
     res.update(ok=True, kind="direct", seg_bytes=len(data), seg_ms=r["ttfb_ms"],
                seg_ctype=r["ctype"][:40])
     return res
