@@ -134,7 +134,7 @@ _alias({"凤凰卫视中文台", "凤凰中文", "phoenixtv", "凤凰卫视"}, "
 _alias({"凤凰卫视资讯台", "凤凰资讯", "phoenixinfo"}, "phoenix_info", "凤凰卫视资讯台", "hktw", "香港")
 _alias({"凤凰卫视香港台", "凤凰香港", "phoenixhk"}, "phoenix_hk", "凤凰卫视香港台", "hktw", "香港")
 _alias({"viutv", "viu tv", "viutv99"}, "viutv", "ViuTV", "hktw", "香港")
-_alias({"viutv6", "viutv6台"}, "viutv6", "ViuTVsix", "hktw", "香港")
+_alias({"viutv6", "viutv6台", "viutvsix"}, "viutv6", "ViuTVsix", "hktw", "香港")  # 2026-12-27 晚增 viutvsix：wnhhh「ViuTVsix」之前被归到 viutv（ViuTV 第 2 路错播 ViuTVsix）
 _alias({"hoytv", "hoy77", "香港开电视", "开电视"}, "hoy", "HOY TV (77)", "hktw", "香港")
 _alias({"hoyi", "hoy76", "hoyinfotainment"}, "hoy_i", "HOY IBC (76)", "hktw", "香港")
 _alias({"rthk31", "港台31"}, "rthk31", "RTHK 31", "hktw", "香港")
@@ -522,8 +522,8 @@ def _placeholder_reason(text, *urls):
         return "placeholder_nosignal"
     up = text.upper()
     for u in urls:
-        if u and "kwimgs.com/bs3/video-hls" in u.lower():
-            return "placeholder_vod"   # 快手点播 CDN 录播（2026-12-27 早增）
+        if u and "/bs3/video-hls" in u.lower():
+            return "placeholder_vod"   # 快手点播 CDN 录播（kwimgs；2026-12-27 晚扩到 yximgs 同名路径）
     if "#EXT-X-PLAYLIST-TYPE:VOD" in up:
         if "/__ASSETS/" in up:
             return "placeholder_vod"
@@ -843,10 +843,11 @@ HK_TW_KEEP = {
 
 VOD_RELAY = ("/huya/", "live.ottiptv.cc/yy", "metshop.top/huya",
              "/yy/135", "/yy/13", "ottiptv.cc/huya",
-             # 2026-12-27 早：快手点播 CDN（txmov2.a.kwimgs.com/bs3/video-hls/…）
+              # 2026-12-27 早：快手点播 CDN（txmov2.a.kwimgs.com/bs3/video-hls/…）
              # 被 dickens0904 / NotYoungLang / kimwang1978 标成「湖南卫视」——
              # 实测是 2,096 个分片、约 3.5 小时、带 #EXT-X-ENDLIST 的录播视频，不是直播。
-             "kwimgs.com/bs3/video-hls")
+             # 2026-12-27 晚：同族 yximgs.com/bs3/video-hls（jsmov2.a.yximgs.com）一并拦。
+             "kwimgs.com/bs3/video-hls", "/bs3/video-hls")
 JUNK_RE = re.compile(
     r"(测试|テスト|4K60|HEVC|EAC3|H264|HDR|SDR|AAC|大片|剧场|未删|福利|"
     r"午夜|轮播|~24H|私服|试用|广告|推广|节目单|更新时间|关于本|请|每日一首|"
