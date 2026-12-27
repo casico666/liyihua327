@@ -130,6 +130,9 @@ _alias({"无线新闻台", "tvb新闻台", "tvbnews", "无线新闻", "tvb无线
        "tvb_news", "无线新闻台", "hktw", "香港")
 _alias({"无线财经资讯台", "tvbfinance", "无线财经"}, "tvb_finance", "无线财经资讯台", "hktw", "香港")
 _alias({"tvbplus", "tvbplus明珠"}, "tvb_plus", "TVB Plus", "hktw", "香港")
+# 2026-12-28 早：TVB經典台 2022-04-11 起改名「千禧經典台」（indevs /stream/live/tvbc/）
+_alias({"tvb经典台", "tvb千禧经典", "tvb千禧經典", "千禧经典台", "千禧經典台", "tvb经典"},
+       "tvb_classic", "TVB经典台", "hktw", "香港")
 _alias({"凤凰卫视中文台", "凤凰中文", "phoenixtv", "凤凰卫视"}, "phoenix_cn", "凤凰卫视中文台", "hktw", "香港")
 _alias({"凤凰卫视资讯台", "凤凰资讯", "phoenixinfo"}, "phoenix_info", "凤凰卫视资讯台", "hktw", "香港")
 _alias({"凤凰卫视香港台", "凤凰香港", "phoenixhk"}, "phoenix_hk", "凤凰卫视香港台", "hktw", "香港")
@@ -832,6 +835,7 @@ INTL_BRANDS = {
 
 HK_TW_KEEP = {
     "tvb_jade", "tvb_pearl", "tvb_news", "tvb_finance", "tvb_plus",
+    "tvb_classic",
     "phoenix_cn", "phoenix_info", "phoenix_hk", "viutv", "viutv6", "hoy",
     "hoy_i", "rthk31", "rthk32", "rthk33", "rthk34", "tdm", "lotus",
     "cti_news", "cti", "ebc_news", "ebc_fin", "set_news", "set_tw",
@@ -956,6 +960,8 @@ def clean_url(u: str) -> str:
     """去掉播放列表里的展示后缀（$LR…）与 '#'/';' 拼接的备用地址"""
     u = u.split("$", 1)[0]
     u = re.split(r"[#;](?=https?://)|#$", u, 1)[0]
+    # 2026-12-28 早：上游把字面转义符 `\r\n` 粘在 URL 末尾（如 `?zzhed\r\n`），清掉
+    u = re.sub(r"(?:\\[rn])+$", "", u.strip())
     return u.strip()
 
 
