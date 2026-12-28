@@ -14,7 +14,7 @@
 - **本轮晚间重测（433 条）**：首轮可拉 320 / 非标端口跳过 37 / 失败 76 → 低并发（并发 8）复测 2 轮（累计 3–4 轮，取中位数）→ **可拉 395 / 非标端口跳过 37 / 确认失效 1**（海绵宝宝）
 - **本轮 `scripts/test_streams.py` 改动（3 处）**：`_alias` 加 `trt2 / trt 2` → `trt2`「TRT 2」并纳入 `INTL_BRANDS`；`probe()` 对 HLS 媒体列表首分片非 200 时回退试列表末尾的直播分片（`_last_segment`）；`_get_all()` 处理大播放列表被单次 read 截断（TRT 2 的 EVENT 列表 792 KB / 14,400 段，首分片已是 1 天前 404）
 - **抽查**：随机 20 条三轮（跳过央视 LiuQ780 组与 8 条港台白名单第 1 路，候选池 388 条）→ seed 20261228 **20/20 = 100%**、seed 20261229 **19/20 = 95%**、seed 20261230 **19/20 = 95%**，合计 **58/60 = 97%**
-- **与上一版对比**（2026-12-28 06:00 早间全量轮：433 条 / 269 频道，`c51a797`）：**434 条 / 269 个频道**（线路 +1、频道持平；422 条 URL 不变、9 条换掉或删除、10 条新增）
+- **与上一版对比**（2026-12-28 06:00 早间全量轮：433 条 / 269 频道，`c51a797`）：**434 条 / 269 个频道**（线路 +1、频道持平；424 条 URL 不变、9 条换掉或删除、10 条新增）
 - **各组变化**：央视 38 条 / 20 频道（不动）、
   地方台 231 条 / 137 频道（−1 条 / −1 频道：换 4 条首路——浙江卫视第 1 路 https→http 同址 104 ms、浙江国际第 1 路 `ali-m-l channel010` 689 ms、安多卫视第 1 路 `8.134.101.151/anduo` 1,095 ms、延边-2 第 1 路 `stream5.jlntv.cn/wq` 1,231 ms；删 海绵宝宝 `live.metshop.top/douyu/3949681` 0/6 `too_few_bytes`，无候选）、
   港澳台 117 条 / 84 频道（数量持平：换 1 条 明珠台第 2 路 `10.fast.hidns.vip/163189/mzt/` 1,515 ms → `http://cdn5.163189.xyz/163189/mzt` 3/3 98 ms，第 1 路 wnhhh 50085 白名单不动）、
@@ -397,7 +397,7 @@ TRT World（`av.hellasnet.tv` 连接失败）、CNN Headline News 掉台；CGTN 
   CCTV-13、河南、厦门、Arirang、浙江新闻、延边卫视等把偏慢或失效的备用线路换成了
   更快更稳的一条；CCTV / 卫视的主力绝大多数仍比对方快，未替换。
 - **换源记录（2026-12-28 19:00 晚间检查换源轮）**：433 条逐条重测（强制 IPv4）→ 首轮可拉 320 / 非标端口跳过 37 / 失败 76，低并发（并发 8）复测 2 轮（累计 3–4 轮、取中位数）→ **可拉 395 / 非标端口跳过 37 / 确认失效 1**；
-  重抓 25 仓库 / 79 播放列表（77/79 成功，14.3 MB）→ 对 88 个 canon（1 死链 + 87 慢首路）收集 793 条候选（109 可拉）4 轮复测，并独立复核 Kenji 18:11 第 6 份报告 → 换 8 条、删 1 条、新增 2 条 → **434 条 / 269 频道**（线路 +1、频道持平；422 条 URL 不变）。
+  重抓 25 仓库 / 79 播放列表（77/79 成功，14.3 MB）→ 对 88 个 canon（1 死链 + 87 慢首路）收集 793 条候选（109 可拉）4 轮复测，并独立复核 Kenji 18:11 第 6 份报告 → 换 8 条、删 1 条、新增 2 条 → **434 条 / 269 频道**（线路 +1、频道持平；424 条 URL 不变）。
   ① **确认 1 条死链**：地方台 海绵宝宝 `https://live.metshop.top/douyu/3949681` 6 轮 0/6 `too_few_bytes`（上游同 URL 无其他候选，该台掉出地方台）。
   ② **换 8 条**：浙江卫视 第 1 路 `https://ali-xwl.cztv.com/live/channel011080Plxw.m3u8` 1,110 ms → http 同址 104 ms；浙江国际 第 1 路 `https://ali-xwl.cztv.com/live/channel101080Plxw.m3u8` 1,589 ms → `http://ali-m-l.cztv.com/channels/lantian/channel010/1080p.m3u8` 689 ms；安多卫视 第 1 路 `play.kankanlive.com` 2,541 ms → `http://8.134.101.151/anduo` 1,095 ms；延边-2 第 1 路 `https://srs.iyb983.cn/video/ybtv2/index.m3u8` 5,365 ms → `http://stream5.jlntv.cn/wq/playlist.m3u8` 1,231 ms；明珠台 第 2 路 `https://10.fast.hidns.vip/163189/mzt/` 1,515 ms → `http://cdn5.163189.xyz/163189/mzt` 98 ms；CGTN 第 1 路 `english-livebkali.cgtn.com/live/encgtn.m3u8` 1,307 ms → `https://amg00405-rakutentv-cgtn-rakuten-i9tar.amagi.tv/master.m3u8` 40 ms；CNN International 第 1 路 `ds2c…cloudfront…/0.m3u8` 1,600 ms → 同路径 `…/1.m3u8` 499 ms；Bloomberg TV 第 1 路 `liveprodusphoenixeast.akamaized.net` 1,347 ms → `https://www.bloomberg.com/media-manifest/streams/us.m3u8` 185 ms。
   ③ **新增 2 条**：国际频道 **TRT 2** `https://tv-trt2.medya.trt.com.tr/master.m3u8`（3/3 中位 1,307 ms；720p H.264，792 KB / 14,400 段 EVENT 列表，首分片过期、回退末尾分片 200 可拉）；CGTN 法语 第 2 路 `https://amg01314-cgtn-amg01314c2-rakuten-us-1319.playouts.now.amagi.tv/cgtn-fr-rakuten/playlist.m3u8` 58 ms。
