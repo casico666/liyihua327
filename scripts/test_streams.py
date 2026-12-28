@@ -222,6 +222,8 @@ _alias({"aljazeera", "aljazeeraenglish", "半岛"}, "aje", "Al Jazeera English",
 _alias({"france24", "france24english"}, "france24", "France 24 English", "intl", "法国")
 _alias({"euronews", "euronewsenglish"}, "euronews", "Euronews", "intl", "欧洲")
 _alias({"trtworld", "trt"}, "trt", "TRT World", "intl", "土耳其")
+# 2026-12-28 晚增：TRT 2（土耳其娱乐台，停 2 日后 12-28 恢复可播；上游 yy-niuma 标「TRT2」）
+_alias({"trt2", "trt 2"}, "trt2", "TRT 2", "intl", "土耳其")
 _alias({"rt", "russia today"}, "rt", "RT", "intl", "俄罗斯")
 _alias({"cna", "channelnewsasia"}, "cna", "CNA (Channel NewsAsia)", "intl", "新加坡")
 _alias({"abcnews24", "abc australia", "abcnews澳大利亚"}, "abc_au", "ABC News 24 (AU)", "intl", "澳大利亚")
@@ -487,6 +489,28 @@ async def _get(session, url, read_bytes=65536, timeout_total=10):
                 "ttfb_ms": round(ttfb), "final_url": str(r.url)}
 
 
+async def _get_all(session, url, cap=2_000_000, timeout_total=20):
+    # 2026-12-28 晚增：对流式大播放列表（如 TRT 2 一天长窗口的 EVENT 列表 792 KB）
+    # 逐块读到 EOF，避免 _get(n) 提前返回半截。
+    t0 = time.perf_counter()
+    async with session.get(url, headers=HDRS, allow_redirects=True,
+                           timeout=aiohttp.ClientTimeout(total=timeout_total,
+                                                         connect=6, sock_read=10)) as r:
+        ctype = r.headers.get("Content-Type", "")
+        buf = []
+        got = 0
+        while got < cap:
+            chunk = await r.content.read(min(65536, cap - got))
+            if not chunk:
+                break
+            buf.append(chunk)
+            got += len(chunk)
+        data = b"".join(buf)
+        ttfb = (time.perf_counter() - t0) * 1000
+        return {"status": r.status, "ctype": ctype, "data": data,
+                "ttfb_ms": round(ttfb), "final_url": str(r.url)}
+
+
 def _pick_variant(text: str, base: str):
     """first variant URI of a master playlist"""
     lines = [l.strip() for l in text.splitlines()]
@@ -500,6 +524,16 @@ def _pick_variant(text: str, base: str):
 
 def _first_segment(text: str, base: str):
     for l in text.splitlines():
+        l = l.strip()
+        if l and not l.startswith("#"):
+            return urljoin(base, l)
+    return None
+
+
+def _last_segment(text: str, base: str):
+    # 2026-12-28 晚增：TRT 2 的 EVENT 播放列表把一天前的老分片也列在最前（首个分片 404），
+    # 真正的直播在列表末尾；首分片非 200 时回退到最后一个分片再判。
+    for l in reversed(text.splitlines()):
         l = l.strip()
         if l and not l.startswith("#"):
             return urljoin(base, l)
@@ -620,6 +654,14 @@ async def probe(session, url, ttfb_limit=2500, retries=2):
 
     data = r["data"]
     if _is_playlist(data):
+        if data and not data.endswith(b"\n"):
+            # 2026-12-28 晚增：大播放列表可能被单次 read(n) 截断，补一次完整读取
+            try:
+                rf = await _get_all(session, r["final_url"] or url)
+                if rf["status"] in (200, 206) and rf["data"]:
+                    data = rf["data"]
+            except Exception:  # noqa: BLE001
+                pass
         res["kind"] = "hls"
         text = data.decode("utf-8", "ignore")
         ph = _placeholder_reason(text, r["final_url"])
@@ -633,6 +675,13 @@ async def probe(session, url, ttfb_limit=2500, retries=2):
                 vr = await _get(session, variant)
                 extra_ms += vr["ttfb_ms"]
                 if vr["status"] in (200, 206) and _is_playlist(vr["data"]):
+                    if vr["data"] and not vr["data"].endswith(b"\n"):
+                        try:
+                            vf = await _get_all(session, vr["final_url"] or variant)
+                            if vf["status"] in (200, 206) and vf["data"]:
+                                vr["data"] = vf["data"]
+                        except Exception:  # noqa: BLE001
+                            pass
                     media_text = vr["data"].decode("utf-8", "ignore")
                     media_base = vr["final_url"]
                     if "#EXT-X-STREAM-INF" in media_text:  # nested master
@@ -660,13 +709,26 @@ async def probe(session, url, ttfb_limit=2500, retries=2):
         if IMG_SEG_RE.search(seg):      # 分片是 .bmp/.svg 静态图，不是 TS
             res["err"] = "placeholder_image"
             return res
-        try:
-            sr = await _get(session, seg, read_bytes=32768, timeout_total=12)
-            extra_ms += sr["ttfb_ms"]
-            sdata = sr["data"]
-        except Exception:  # noqa: BLE001
-            res["err"] = "segment_fail"
-            return res
+        seg_tries = [seg]
+        last_seg = _last_segment(media_text, media_base)
+        if last_seg and last_seg != seg:
+            seg_tries.append(last_seg)
+        sr = None
+        for ti, s_try in enumerate(seg_tries):
+            last_try = ti == len(seg_tries) - 1
+            try:
+                sr_try = await _get(session, s_try, read_bytes=32768, timeout_total=12)
+            except Exception:  # noqa: BLE001
+                if last_try:
+                    res["err"] = "segment_fail"
+                    return res
+                continue
+            if sr_try["status"] in (200, 206) or last_try:
+                sr = sr_try
+                extra_ms += sr["ttfb_ms"]
+                sdata = sr["data"]
+                break
+            # 首分片过期（404/410 等）→ 试列表末尾的直播分片
         if sr["status"] not in (200, 206):
             res["err"] = f"segment_http_{sr['status']}"
             return res
@@ -828,7 +890,7 @@ INTL_BRANDS = {
     "cnn", "cnn_hl", "bbc_news", "bbc_one", "bbc_two", "bbc_ws", "sky_news",
     "nhk_world", "nhk_g", "dw", "aje", "france24", "euronews", "cnbc",
     "cnbc_asia", "bloomberg", "fox_news", "msnbc", "nbc_news", "abc_news",
-    "cbs_news", "cna", "abc_au", "sbs", "trt", "rt", "tv5", "arirang",
+    "cbs_news", "cna", "abc_au", "sbs", "trt", "trt2", "rt", "tv5", "arirang",
     "kbs_world", "voa", "cgtn", "cgtn_doc", "cgtn_fr", "cgtn_es", "cgtn_ru",
     "cgtn_ar", "phoenix_us", "tvb_anywhere",
 }

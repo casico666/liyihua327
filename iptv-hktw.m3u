@@ -64,7 +64,7 @@ https://cdn.qd.je/163189/fhhk
 #EXTINF:-1 tvg-name="明珠台 (TVB)" tvg-logo="https://gh-proxy.com/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/TVBPearl.png" group-title="港澳台",明珠台 (TVB)
 http://183.62.8.58:50085/tsfile/live/0018_1.m3u8?key=txiptv&playlive=1&authid=0
 #EXTINF:-1 tvg-name="明珠台 (TVB)" tvg-logo="https://gh-proxy.com/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/TVBPearl.png" group-title="港澳台",明珠台 (TVB)
-https://10.fast.hidns.vip/163189/mzt/
+http://cdn5.163189.xyz/163189/mzt
 #EXTINF:-1 tvg-name="民视第一台" group-title="港澳台",民视第一台
 http://4gtv.cnlive.club/channel/nc56ba28/index.m3u8?q=1782639885837
 #EXTINF:-1 tvg-name="東森中國台" group-title="港澳台",東森中國台
