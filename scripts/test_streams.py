@@ -1043,6 +1043,9 @@ def clean_url(u: str) -> str:
     u = re.split(r"[#;](?=https?://)|#$", u, 1)[0]
     # 2026-12-28 早：上游把字面转义符 `\r\n` 粘在 URL 末尾（如 `?zzhed\r\n`），清掉
     u = re.sub(r"(?:\\[rn])+$", "", u.strip())
+    # 2026-12-29 晚：http 默认端口 :80 归一化（`http://host:80/x` → `http://host/x`），
+    # 否则同一条流只差一个 `:80` 就绕过去重（东森新闻美洲 vs 东森美洲卫视、台视新闻 等）
+    u = re.sub(r"^(http://[^/:]+):80(?=/|$)", r"\1", u)
     return u.strip()
 
 
