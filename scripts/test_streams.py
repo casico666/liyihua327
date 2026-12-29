@@ -958,7 +958,12 @@ CROSS_CONTAM = {"yanbian": ("SXxinchang2",),
                 # 12-29 早：iptv-org 的「TV5MONDE Chefs」「TV5Monde Info」是 TV5Monde 的主题子台（厨艺/资讯），
                 # 被前缀别名 tv5monde → tv5 归进 TV5Monde 正台并占了第 1、2 路；skygo.mn 的「TV5HD」是蒙古 TV5，
                 # 不是 TV5Monde → 一并屏蔽，正台用 Europe/Africa/FBS feed
-                "tv5": ("tv5ch", "tvfm", "skygo.mn/live/disk1/TV5")}
+                "tv5": ("tv5ch", "tvfm", "skygo.mn/live/disk1/TV5"),
+                # 12-30 早：dickens0904 的「凤凰资讯」「凤凰中文」是 ifeng 纯音频流（`…_audio.m3u8`，
+                # 分片名 06OLEEWQKN4_audio-*.ts，实测 3 秒音频、无视频），96 ms 抢了 凤凰资讯台 第 2 路；
+                # ifeng 的真视频主列表是同 id 不带 `_audio` 的 `06OLEEWQKN4.m3u8`（HLS 变体 720p/540p）。
+                # 两个凤凰台统一屏蔽 `_audio`，其余走云端可测的正规直播线。
+                "phoenix_info": ("_audio.",), "phoenix_cn": ("_audio.",)}
 
 BAD_URL_RE = re.compile(
     r"(\.swf($|\?)|player\.cntv\.cn|live_HLSDRM|\.html?($|\?)|/about1080p|"
