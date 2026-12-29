@@ -939,7 +939,26 @@ CROSS_CONTAM = {"yanbian": ("SXxinchang2",),
                 "sky_news": ("weather_loop", "skynewsarabia"),
                 # iptv-org 的 NOW News USA/Spanish/Arabic（nowtelly.com）被前缀别名 now_news 误归成 Now新聞台
                 # （12-23 核实不是 Now TV 新闻台）；只留 163189 的 Now新聞台
-                "now_news": ("nowtelly.com",)}
+                "now_news": ("nowtelly.com",),
+                # 12-29 早：LiuQ780 新增的大量外台里，iptv-org 的「Al Jazeera (1080p)」其实是阿语台
+                # （getaj.net/AJA…），前缀别名 aljazeera → aje 把 AJA 英语台的第 1 路挤成 43 ms 阿语流；
+                # Al Jazeera Mubasher（/AJM…）同样被前缀归进来 → 只留 AJE 英语线路
+                "aje": ("/AJA", "/AJM", "al_jazeera_arabic"),
+                # 12-29 早：LiuQ780 的「BBCNewsPashto720p」是 BBC Afghan TV（bbc_afghan_tv），
+                # 前缀别名 bbcnews → bbc_news 让它以 330 ms 抢了 BBC News 第 1 路；BBC 各语种子台一律不进 BBC News
+                "bbc_news": ("bbc_afghan", "bbc_arabic", "bbc_pashto", "bbc_hindi", "bbc_bangla",
+                             "bbc_urdu", "bbc_tamil", "bbc_telugu", "bbc_marathi", "bbc_gujarati",
+                             "bbc_punjabi", "bbc_nepali", "bbc_sinhala", "bbc_somali", "bbc_swahili",
+                             "bbc_kyrgyz", "bbc_uzbek", "bbc_azerbaijani", "bbc_turkish", "bbc_mundo",
+                             "bbc_brasil", "bbc_russian", "bbc_persian", "bbc_zhongwen", "bbc_korean",
+                             "bbc_indonesia"),
+                # 12-28 晚 ffprobe 核实：LiuQ780 的 CBSNewsBaltimore/Sacramento（lineup.cbsivideo.com）
+                # 分片全走 /h/slate/ 占位（301 空分片），不是真直播 → 12-29 早又混进 CBS News 第 2 路，屏蔽
+                "cbs_news": ("lineup.cbsivideo.com",),
+                # 12-29 早：iptv-org 的「TV5MONDE Chefs」「TV5Monde Info」是 TV5Monde 的主题子台（厨艺/资讯），
+                # 被前缀别名 tv5monde → tv5 归进 TV5Monde 正台并占了第 1、2 路；skygo.mn 的「TV5HD」是蒙古 TV5，
+                # 不是 TV5Monde → 一并屏蔽，正台用 Europe/Africa/FBS feed
+                "tv5": ("tv5ch", "tvfm", "skygo.mn/live/disk1/TV5")}
 
 BAD_URL_RE = re.compile(
     r"(\.swf($|\?)|player\.cntv\.cn|live_HLSDRM|\.html?($|\?)|/about1080p|"
