@@ -39,7 +39,7 @@ CCTV-4K 超高清,http://8.134.101.151/cctvnews.php?id=cctv4k
 CCTV-8K,http://8.134.101.151/cctv8k
 
 地方台,#genre#
-浙江卫视,https://ali-xwl.cztv.com/live/channel011080Plxw.m3u8
+浙江卫视,http://ali-m-l.cztv.com/channels/lantian/channel01/1080p.m3u8
 宁夏卫视,https://iptv.catvod.com/catvod.php?id=nxws
 陕西卫视,https://iptv.catvod.com/catvod.php?id=sxws
 辽宁卫视,https://iptv.catvod.com/catvod.php?id=lnws
@@ -83,7 +83,7 @@ CCTV-8K,http://8.134.101.151/cctv8k
 湖南卫视,https://iptv.catvod.com/catvod.php?id=hunws
 内蒙古卫视,https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/708827.m3u8
 河北卫视,https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/476920.m3u8
-江苏卫视,http://8.138.7.223/tv/jsws4k.php
+江苏卫视,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_JIANGSU-HQ/G_JIANGSU-HQ.m3u8
 延边卫视,https://srs.iybtv.cn/video/YBTV11/index.m3u8
 延边卫视,http://stream2.jlntv.cn/jlyb/sd/live.m3u8
 陕西卫视,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_SHANXI-HQ/G_SHANXI-HQ.m3u8
@@ -100,7 +100,7 @@ CCTV-8K,http://8.134.101.151/cctv8k
 甘肃卫视,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_GANSU-HQ/G_GANSU-HQ.m3u8
 江西卫视,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_JIANGXI-HQ/G_JIANGXI-HQ.m3u8
 辽宁卫视,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_LIAONING-HQ/G_LIAONING-HQ.m3u8
-江苏卫视,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_JIANGSU-HQ/G_JIANGSU-HQ.m3u8
+江苏卫视,http://8.138.7.223/tv/jsws4k.php
 宁夏卫视,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_NINGXIA/G_NINGXIA.m3u8
 厦门卫视,http://8.138.7.223/so/tool/live/20261201111421_00019.m3u8
 安多卫视,http://8.134.101.151/anduo
@@ -118,7 +118,8 @@ CCTV-8K,http://8.134.101.151/cctv8k
 哈哈炫动,http://8.134.101.151/xuandong
 金鹰卡通,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_JINYING/G_JINYING.m3u8
 卡酷少儿,http://8.138.7.223/tv/bj.php?id=0008
-金鹰卡通,http://phoneal.qing.mgtv.com/nn_live/nn_x64/Y2hzPSZkZWY9MSZ1aXA9MTA2LjE0LjM4LjU1JnRlcm09NSZtYWNpZD02ODZlOGNmOGM4OGU3N2VjOWEwNzkzMjg5ZjUzNDg0MmFiZWM0ZjNjJnFpZD0mcmF1dGhfZW5hYmxlPW9uJmNkbmV4X2lkPWFsX3Bob25lMyZlcz0xNzk4Njc0OTQ0JnV1aWQ9YTZhMzIwYjViNWFlMzc3YTU4NDk0YjU1MzE0NGMwOGYtNmEwZTI2Mzcmcz00MDc0MGRjYTdlM2MzNmQxMmJkYzNlZjk1YTE5ZDUwNiZ1aWQ9Jm5kdj1pb3MtNi41LjAmdj0yJmFzPTAmX2NhckNvZGU9MA,,/JYKTMPP360.m3u8
+人间卫视,http://4gtv.cnlive.club/channel/7ed5b6d3/index.m3u8?q=1782639885837
+人间卫视,https://5ddce30eb4b55.streamlock.net/bltvhd/bltv1/playlist.m3u8
 浙江国际,http://ali-xwl.cztv.com/live/channel101080Plxw.m3u8
 广州综合,http://cdn5.163189.xyz/163189/gzzh
 广州综合,https://168.sryze.cc/163189/gzzh
@@ -432,7 +433,7 @@ Bloomberg TV,https://d8975dc3.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c6365632
 CGTN 法语,https://iptv.yang-1989.xyz/cn/qdt4d9.m3u8
 CNN International,https://ds2c506obo7m8.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-7zjq3tdqasbg8/51afc09f-23c7-44d8-b866-8c4669d00460/1.m3u8
 Euronews,https://2f6c5bf4.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9FdXJvbmV3c0ZyYW5jYWlzX0hMUw/playlist.m3u8
-CGTN 纪录,https://english-livetx.cgtn.com/hls/yypdjlctzb_hd.m3u8
+CGTN 纪录,https://amg00405-rakutentv-cgtndocumentary-rakuten-0ql8j.amagi.tv/master.m3u8
 TV5Monde,https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/tv5_monde_fbs/live.livx/playlist.m3u8
 Euronews,https://6e52fb8b.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9FdXJvbmV3c1BvcnR1Z3Vlc19ITFM/playlist.m3u8
 BBC Two,https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/bbc_two/live.livx/playlist.m3u8
@@ -441,9 +442,10 @@ TV5Monde,https://hls01ns.antenaplay.ro/hls/tv5-monde-europe-sd/index.m3u8
 CGTN 俄语,https://iptv.yang-1989.xyz/cn/b37skb.m3u8
 BBC One,https://r.eu.cdn-redge.media/livehls/oeu/mt/live/bbc_one/live.livx/playlist.m3u8
 CNA (Channel NewsAsia),https://live1.mediadesk.al/cnatvlive.m3u8
-CGTN,https://english-livebkali.cgtn.com/live/encgtn.m3u8
+CGTN,https://amg00405-rakutentv-cgtn-rakuten-i9tar.amagi.tv/master.m3u8
 Arirang TV,https://amdlive-ch02-ctnd-com.akamaized.net/arirang_3ch/smil:arirang_3ch.smil/playlist.m3u8
 Arirang TV,http://amdlive.ctnd.com.edgesuite.net/arirang_3ch/smil:arirang_3ch.smil/playlist.m3u8
-TRT World,https://mumbai-edge.smartplaytv.in/TRTWorld/index.m3u8
-TRT World,https://av.hellasnet.tv/rst/trt/main_stream.m3u8
-CGTN,https://cdn-6.nxplay.com.br/CGTN/index.m3u8
+TRT World,https://tv-trtworld.medya.trt.com.tr/master.m3u8
+TRT World,https://dash2.antik.sk/live/test_trt_world_atktv/playlist.m3u8
+CGTN,https://0472.org/hls/cgtn.m3u8
+TRT 2,https://tv-trt2.medya.trt.com.tr/master.m3u8
