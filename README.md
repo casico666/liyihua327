@@ -5,53 +5,59 @@
 > （2026-12-13 19:42 起按本人要求由原来的「中国大陆 / 港澳台 / 国际频道」三分类改为这五组，
 > 线路一条没增没减，只是重新分组、重新排序。）
 
-- **本次生成时间**：2027-01-01 19:00 **晚间检查换源轮**（Asia/Shanghai；在 06:00 早间成品 449 条 / 271 频道（`5cb88b5`）的基线上，对现有 449 条线路逐条强制 IPv4 重测（并发 24，34 s：首轮可拉 347 / 非标端口跳过 36 / 失败 66；
-  失败与 >1000 ms 的以并发 6 连测 2 轮（183 条 → 168 可拉，85 s；99 条 → 90 可拉，56 s），取中位数 → 可拉 404 / 非标端口跳过 36 / 失败 9 → 并发 3、5 轮复核 9 条死线：**全部 0/5 确认失效**
-  （hrtv ×4 timeout（中天娱乐台 / 东森综合台 / 靖天电影台 / TVB少儿）、hami.gxdx.org ×2 `http_530`（民视第一台 / 民视台湾台 第 2 路）、RTHK 31 akamaized `http_403`、中天新闻台 douyincdn `ztxw.flv` timeout/404、TRT 2 `http_403`）→
-  重抓 25 仓库 / 79 播放列表（**77/79 成功，14.7 MB**；`doulinwan/aptv-live/out/tv.m3u`、`out/tv.txt` 仍 404 沿用旧缓存，第 13 日）→
-  对 9 条死线 + 42 个单次 >1000 ms 首路收集 481 条候选（30 条可拉）+ 掉台 / 弱线 / 仍缺台按精确名（含繁体 / 「Relay」变体）收集 145 条候选 → 并发 4、4 轮复核候选与 Kenji `@kenji5` 助理 18:19 的第 10 份上游检测报告线索 → 只换实测快 ≥30% 的 →
-  **换 5 条、删 5 条、新增 3 条**（救回 民视影剧台 与 人间卫视 2 条）→ 终态 **447 条 / 270 频道**（不重跑全量 build / priority，其余条目与五分组顺序逐字节不变）
-- **上游**：25 个 GitHub 仓库 / 79 个播放列表（其中 22 个是仓库主人加星的活跃源），本次 77/79 下载成功（14.7 MB；`doulinwan/aptv-live` 的 `out/tv.m3u`、`out/tv.txt` 404 第 13 日）
-- **本轮晚间重测（449 条）**：首轮可拉 347 / 非标端口跳过 36 / 失败 66 → 低并发（并发 6）复测 2 轮 → 可拉 404 / 非标端口跳过 36 / 失败 9 → 9 条失败线 5 轮复核（并发 3）**全部 0/5 确认失效**
-- **本轮 `scripts/test_streams.py` 改动**：无（脚本与 06:00 版相同）
-- **抽查**：随机 20 条三轮（跳过央视 LiuQ780 组与 8 条港台白名单第 1 路，候选池 401 条）→ seed 20261230 **17/20 = 85%**、seed 20261231 **19/20 = 95%**、seed 20270101 **20/20 = 100%**，合计 **56/60 = 93%**
-  （4 条失败：3 条 `l.cztvcloud.com` 浙江县级台晚高峰——上虞文化影院、普陀新闻综合 `segment_fail`、新昌休闲影视 timeout；1 条 ViuTVsix 第 1 路 douyincdn `viu6.flv` 抽查瞬时 `http_404`，随后 4/4 163 ms 复核通过，属瞬时抖动、未改线）
-- **与上一版对比**（2027-01-01 06:00 早间全量轮：449 条 / 271 频道，`5cb88b5`）：**447 条 / 270 个频道**（线路 −2、频道 −1；439 条 URL 不变、10 条换掉或删除、8 条新增）
-- **各组变化**：央视 38 条 / 20 频道（不动；33 条 LiuQ780 非标端口跳过，5 条可测：CCTV-17 ×2 549 / 931 ms、CCTV-4K ×2 764 / 1,302 ms、CCTV-8K 729 ms）、
-  地方台 232 条 / 132 频道（+2 条 / +1 频道：**人间卫视 救回 2 条**（`http://4gtv.cnlive.club/channel/7ed5b6d3/index.m3u8?q=1782639885837` 4/4 180 ms + `https://5ddce30eb4b55.streamlock.net/bltvhd/bltv1/chunklist_w511254805.m3u8` 4/4 829 ms），今晨被 160 条地方台上限挤出；其余 42 个单次 >1000 ms 首路多为 `l.cztvcloud.com` 浙江县级台晚高峰与 `stream2.jlntv.cn` 吉林系列，低并发复测无 ≥30% 更快稳定替补，留观未换）、
-  港澳台 128 条 / 91 频道（−3 条 / −1 频道：**民视影剧台 救回** `http://newtvsuper.com/play/sl3_vuhzClmRELuxF4twhjEZC3S7QKH5gbIsf7qOFtA` 4/4 301 ms（今晨 hrtv 掉台）；
-  **换 4 条第 2 路**：民视第一台 → newtvsuper 4/4 298 ms（原 hami.gxdx.org 0/5 `http_530`）、民视台湾台 → newtvsuper 4/4 300 ms（原 hami 0/5 `http_530`）、中天新闻台 → `http://8.134.101.151/ztxw` 4/4 733 ms（原 douyincdn `ztxw.flv` 0/5）、RTHK 31 → `https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/708707.m3u8` 4/4 111 ms（原 rthktv31 akamaized 0/5 `http_403`）；
-  **删 4 条死线**：中天娱乐台 第 2 路 hrtv（第 1 路 `176868.cloud` 780 ms 在位）、靖天电影台 第 2 路 hrtv（第 1 路 4gtv 186 ms 在位）、TVB少儿 唯一 hrtv 线（0/5 timeout，无其他候选 → **掉台**）、东森综合台 唯一 hrtv 线（0/5 timeout，无其他候补 → 该名目掉台；同一条 EBC 東森綜合台流仍以「東森綜合2台」在表内 42 ms 在位）；
-  hrtv 今晚整体劣化：9 条里 4 条 0/5 timeout、其余 5 条 2.1–7.7 s（东森电影台 4,718、公视 6,527、东森洋片台 2,106、纬来电影台 4,173、靖天综合台 7,708 ms），因是各自唯一 / 备用线且仍可拉，留观未删）、
-  国际频道 49 条 / 27 频道（−1 条 / −1 频道：**Arirang TV 第 1 路 换** `https://amdlive-ch01-g-ctnd-com.akamaized.net/arirang_1gch/smil:arirang_1gch.smil/playlist.m3u8` 4/4 105 ms（原 chunklist_b3256000 4/4 2,231 ms），第 2 路 edgesuite `arirang_3ch` 1,082 ms 留；**TRT 2 掉台** `tv-trt2.medya.trt.com.tr/master.m3u8` 0/5 `http_403`（今晨刚救回，今晚又地区限制 403，无替代候选）；**BBC One** redge 4/4 984 ms 在位（Kenji 线索的 `https://one.st23.lol/hls/bbc/index.m3u8` 实测 4/4 650 ms、1080p25 H.264 真流，但画面台标是 BBC Earth、上游标名 BBC One 疑串台 → 未采用、留观））
-- **白名单 8 条第 1 路逐条核对在位、未参与比较替换**：翡翠台 `https://cdn3.indevs.in/stream/tvb/fct/`（probe 387 ms 通过；第 2 路 douyincdn `jade.flv` 166 ms、第 3 路 `https://cdn.qd.je/163189.php?id=fct` 392 ms）；
-  明珠台第 1 路 `183.62.8.58:50085/…0018_1`（wnhhh，非标端口跳过）+ 第 2 路 `https://cdn.qd.je/163189.php?id=mzt` 275 ms；
-  凤凰中文第 1 路 `221.7.175.154:8445/…1020_1`（非标端口跳过）+ 第 2 路 `https://cdn.qd.je/163189/fhzw` 315 ms（Kenji 报告称凤凰 hrtv 全转 520：本成品无任何凤凰 hrtv 线路，无影响）；
-  凤凰资讯第 1 路 `221.7.175.154:8445/…1021_1`（非标端口跳过）+ 第 2 路 `https://cdn.qd.je/163189/fhzx` 304 ms；
-  TVB Plus `pull-f5…tvbp.flv` 162 ms + `r.jdshipin.com/ndGgS` 2,507 ms；无线新闻台 `pull-f5-mptcp…wxxw.flv` 165 ms + `https://cdn.qd.je/163189.php?id=wxxw` 295 ms；
-  新唐人亚太 `aplive200` 140 ms；新唐人美东 `HD-NY` 808 ms（本轮 probe 通过）
-- **央视 38 条 / 20 频道**：全部不动（33 条 LiuQ780 非标端口跳过，5 条可测：CCTV-17 ×2 549 / 931 ms、CCTV-4K ×2 764 / 1,302 ms、CCTV-8K 729 ms），按规则不参与淘汰与替换
+- **本次生成时间**：2027-01-02 06:00 **早间全量更新轮**（Asia/Shanghai；清空测速缓存后重抓全部 25 个仓库 / 79 个播放列表，
+  77/79 下载成功（14.6 MB；`doulinwan/aptv-live` 的 `out/tv.m3u` 与 `out/tv.txt` 仍 404，沿用旧缓存，第 14 日）→ 34,010 个唯一上游地址全量云端实测
+  （`--stage probe --conc 60`，分 6 段断点续跑，首轮可拉 3,839 = 11.3%）→ 低并发断点续跑复测（`work/retry-0102.py`：r1 并发 120 → 5,165、r2 并发 120 → 5,870、`work/retry-0102-429.py` 并发 16 → 5,886）→
+  `work/verify-0102.py`（并发 4、3 轮）复核 69 条昨夜成品里掉线 / 瞬态的旧线 → 59 条采纳（3/3 55 条、2/3 4 条；`work/adopt-0102.py` 写回 results，把 9 条缺的条目从轮前备份补回 `work/entries.json`）→
+  另 3 轮复核 CGTN 法语候选 amagi `cgtn-fr-rakuten` 3/3 279 ms → `--stage build` 得 456 条 / 276 频道 →
+  **严格可播复核（见下）发现 `catvod.com` 全是 10 秒 VOD 占位**（`www.catvod.com/backup.m3u8`，5×2 s，36 个台同一份）→ 41 条 catvod 结果标 `placeholder_vod_catvod` → 再 `--stage build` → **448 条 / 274 频道**。
+  最终产物用 `work/spotcheck-0102.py` 抽查 3 轮 20 条（seed 20261230 / 20261231 / 20270101）→ **59/60 = 98%**。
+- **上游**：25 个 GitHub 仓库 / 79 个播放列表（其中 22 个是仓库主人加星的活跃源），本次 77/79 下载成功（14.6 MB；`doulinwan/aptv-live` 的 `out/tv.m3u`、`out/tv.txt` 404 第 14 日）
+- **本轮全量实测（34,020 个结果 = 34,010 个唯一上游地址 + 10 条补入：9 条轮前备份条目 + 1 条 CGTN 法语 amagi）**：首轮可拉 3,839 → r1 5,165 → r2 5,870 → 429 低并发补测 5,886 → 3 轮复核采纳 60 条 → **5,946 可拉**（17.5%，另 41 条 catvod 假直播改判 `placeholder_vod_catvod`）；
+  非标端口 12,403、connect_error 6,725、timeout 2,253、html_page 1,304、http_403 1,107、http_429 1,024（多为 `jmp2.uk` 限流）、http_404 711、too_few_bytes 485、`vod_video` 277、
+  纯 IPv6 241、不支持协议 240、segment_fail 195、variant_fail 167、`placeholder_nosignal` 165（其中 `iptv.yang-1989.xyz` Relay 占位 150 条）、`placeholder_vod` 105（含 41 条 catvod）、variant_http_451 98、http_502 64、`placeholder_tokenerror` 51、`placeholder_pirated` 47 等
+- **本轮 `scripts/test_streams.py` 改动**：无（与 12-30 版相同，md5 `8f8c8ff38b83b3d08dd30651109288a0`）
+- **抽查**：随机 20 条三轮（跳过央视 LiuQ780 组与 8 条港台白名单第 1 路，候选池 402 条）→ seed 20261230 **20/20 = 100%**、seed 20261231 **19/20 = 95%**（海峡卫视 `168.sryze.cc` timeout，同台第 2 路 `by4.nty.tv189.cn` 在位）、seed 20270101 **20/20 = 100%**，合计 **59/60 = 98%**
+- **与上一版对比**（2027-01-01 19:00 晚间检查换源轮：447 条 / 270 频道，`1b9a3ca`）：**448 条 / 274 个频道**（线路 +1、频道 +4；316 条 URL 不变、131 条换掉或删除、132 条新增）
+- **各组变化**：央视 38 条 / 20 频道（数量持平；随 LiuQ780 新版（15,112 条 / 3.54 MB）重取：CCTV-1~16 第 1 路仍 `122.141.60.94:8888/tsfile/live/000N_1.m3u8`，第 2 路换为 `112.99.193.34:9901`（CCTV-1）、`101.66.194.149:9901`（CCTV-2/3）、`101.66.198.104:9901`（CCTV-5）、`120.198.95.220:9901`（CCTV-7）、`219.147.245.238:25480`（CCTV-10）、`122.136.195.178:8085`（CCTV-12）、`74.91.26.218:82`（CCTV-13/14/15）、`192.151.150.154`（CCTV-9）、`173.208.234.146`（CCTV-16）等；CCTV-5+ / 6 / 11 第 2 路为 `shangyan G_CCTV-*`、CCTV-8 第 2 路 `8.138.7.223/so/tool/live/…00007`；
+  CCTV-4 仍仅 1 条；CCTV-17 `shangyan G_CCTV-17-HQ` 352 ms + `piccpndali…cctv17_2` 720 ms；CCTV-4K `8.134.101.151/cctv4k` 1,649 ms + `cctvnews.php?id=cctv4k` 1,356 ms；CCTV-8K `8.134.101.151/cctv8k` 671 ms；33 条非标端口跳过，按规则不参与淘汰）、
+  地方台 230 条 / 133 频道（−2 条 / +1 频道：3 轮复核救回 句容党建 / 句容生活（`jrlive.jrntv.com` 3/3 480 ms）、新沂生活（`live.xysrmt.cn` 3/3 356 ms）、汶川新闻综合（`ysxtv.cn` 3/3 412 ms）、安徽卫视（`piccpndks…anhui_2` 3/3 559 ms）、延边卫视（`srs.iybtv.cn` 3/3 516 ms）、南宁影视娱乐（`hls.nntv.cn` 3/3 625 ms）、怀仁综合（3/3 705 ms）、长春综合 / 松原新闻综合 / 前郭综合（`stream2.jlntv.cn` 3/3 455 / 477 / 480 ms）、吉林市新闻综合（625 ms）、农安新闻综合（665 ms）等；
+  **剔除 `catvod.com` 10 秒 VOD 占位 32 条**（31 个卫视各 1 条 + 三沙卫视 2 条）：卫视改用第 2 路真线，**三沙卫视 掉台**（原 2 条全是占位）；**康巴卫视 掉台**（`8.134.101.151/kangba` 本轮 `placeholder_vod`，其余 71 条候选 0 可拉）；160 条地方台上限轮换：新增/回归 天祝综合、浙江留学、浙江民生休闲、河北农民、苏州4k、广西国际、平泉综合、任丘综合、福州少儿 (FZTV-少儿)、昌黎综合、津南一套、余姚新闻综合 (576p)、汾西综合、武进生活 (576p)、武进新闻 ×2、上虞1新闻综合 (720p)、嵊泗综合；
+  被挤出 萧山新闻综合、嵊州新闻综合、浙江经济生活（同流以「浙江经视」在位）、上虞文化影院、新沂新闻、东阳影视生活、普陀新闻综合、平湖民生休闲、永嘉新闻综合、新昌休闲影视 (1080p)、数码时代、延边-2、怀仁综合（已复核通过但配额所限）、古县综合、新闻综合 等；厦门卫视 2→1 条；山东卫视 1→2 条；黑龙江卫视 2→1 条）、
+  港澳台 132 条 / 94 频道（+4 条 / +3 频道：**3 条 `176868.cloud` 酒店源复核通过**（中天娱乐台 3/3 632 ms、中天亞洲台 2/3 306 ms、纬来电影台 3/3 926 ms）→ 原样补回 entries；**TVB少儿**（hrtv 3/3）回归、**八大娱乐台**、**中天新聞台**、**民视旅游台**、**明珠频道**（`10.fast.hidns.vip/163189/mzt/`）进入表内；
+  hrtv 昨晚劣化后今晨恢复（东森电影台 3/3 655 ms、东森洋片台 3/3 705 ms、靖天综合台、纬来电影台），4gtv 系列本轮 3 轮复核救回 中视 / 中视新闻 / 华视 / 华视新闻 / 东森新闻台 / 三立综合台 / 中天新闻台；**剔除 `catvod.com` 占位 4 条**（纬来育乐台 2 条 → **纬来育乐台 掉台**；东森洋片台 2→1 只留 hrtv）；**卫视中文台 掉台**（`skygo.mn` 404，候选 `daioncdn` segment_fail）；TVBS 亚洲台 2→1、纬来电影台 2→1、靖天综合台 2→1 条；新增 华视 1→2、民视综艺台 1→2、民视影剧台 1→2、东森美洲卫视 1→2、东森财经新闻台 1→2、八大第一台 1→2、华丽翡翠台 1→2 条）、
+  国际频道 48 条 / 27 频道（−1 条 / 持平：**BBC One 救回**（redge 3/3 953 ms）、**CBS News 2 条**（`dai.google.com` 3/3 57 ms + `jmp2.uk` 3/3 171 ms）、**Sky News 第 2 路** `d39chvnx…cloudfront` 3/3 314 ms、**NHK World** `media-osa` 3/3 30 ms、**Bloomberg US** 3/3 103 ms、**France 24** 3/3 100 ms、**CGTN 西语** `0472.org/hls/cgtnx` 3/3 70 ms、**AJE 第 2 路** `epg.pw` 3/3 196 ms、**Arirang TV 第 2 路**（edgesuite `arirang_3ch` 3/3 497 ms）回来了；
+  **CGTN 法语 / 俄语的第 2 路是 `iptv.yang-1989.xyz` Relay 假直播（单分片 10 秒 VOD，`#EXT-X-ENDLIST`）已剔除**：CGTN 法语 第 2 路改为 amagi `cgtn-fr-rakuten` 3/3 279 ms；CGTN 俄语 只剩官方 `russian-liveali` 1 条（`0472 cgtne/cgtnf` 0/3 variant_fail/404）；**TRT 2 仍缺**（无候选）；CNBC Asia、农林卫视、CCTV文化精品 仍缺）
+- **白名单 8 条第 1 路逐条核对在位、未参与比较替换**：翡翠台 `https://cdn3.indevs.in/stream/tvb/fct/`（第 2 路随 wnhhh 06:06 版回到 `http://cdn3.indevs.in/stream/live/hlt/`——该旧入口本轮云端探测又通了，抽查时记 connect_error 抖动；第 3 路 `https://cdn.qd.je/163189.php?id=fct`）；
+  明珠台第 1 路 `183.62.8.58:50085/…0018_1`（wnhhh，非标端口）+ 第 2 路 `https://cdn.qd.je/163189.php?id=mzt`；
+  凤凰中文第 1 路 `221.7.175.154:8445/…1020_1`（非标端口）+ 第 2 路 `https://cdn.qd.je/163189/fhzw`；凤凰资讯第 1 路回退写死 `221.7.175.154:8445/…1021_1`（wnhhh 未列）+ 第 2 路 `https://cdn.qd.je/163189/fhzx`；
+  TVB Plus `pull-f5…tvbp.flv` + `r.jdshipin.com/ndGgS`；无线新闻台 `pull-f5-mptcp…wxxw.flv` + `https://cdn.qd.je/163189.php?id=wxxw`；新唐人亚太 `aplive200`；新唐人美东 `HD-NY`（写死第 1 路不动）
+- **央视 38 条 / 20 频道**：仍整组来自 LiuQ780 国内直连（33 条非标端口跳过，9 条可测：CCTV-8 212 ms、CCTV-17 ×2 352 / 720 ms、CCTV-11 372 ms、CCTV-6 405 ms、CCTV-5+ 565 ms、CCTV-8K 671 ms、CCTV-4K ×2 1,356 / 1,649 ms），按规则不参与淘汰与替换
+- **严格可播复核（Kenji strict 标准，2027-01-02）**：对成品 402 条非固定线路（去掉央视 38 条与白名单 8 条第 1 路）做了完整 master→media 解析、最后 2 个相邻分片（>10 KB、0x47/fMP4 签名）+ `ffprobe` h264 + `#EXT-X-ENDLIST` 检查：
+  **314 条为真直播**；28 条是 `.flv/.ts` 直链（脚本只验 HLS，不算失败）；33 条 `ffprobe` 没验到视频流但分片正常（多为 `cdn.qd.je`/`163189` 系 6 段播放列表，`#EXT-X-ENDLIST` 是每轮快照自带的尾巴、`#EXT-X-MEDIA-SEQUENCE` 逐次递增、内容仍新鲜，非 VOD 占位）；17 条 `seg_bad` 是滑动窗口末尾分片偶发只读到 24 字节（重拉即可）；1 条 `http_403`（中天亞洲台 176868）；4 条 hrtv timeout。
+  **`catvod.com` 是确凿假直播**：`iptv.catvod.com/catvod.php?id=*` 与 `live.catvod.com/live.php?id=*` 全部 302 到 `www.catvod.com/backup.m3u8`——5 个 2 秒分片、`#EXT-X-PLAYLIST-TYPE:VOD`、`#EXT-X-ENDLIST`，三个不同频道的播放列表 md5 完全一样（`ca60388f…`，258 B），36 个台共用同一份 10 秒占位片。已在 build 前把这 41 条结果标 `placeholder_vod_catvod` 剔除（三沙卫视、纬来育乐台 因此掉台），成品不再含任何 catvod 线路。
+  **`iptv.yang-1989.xyz` Relay**：`/cn/4n94cf.m3u8`、`/cn/ur5grq.m3u8` 实测均为单分片 10 秒 VOD（`#EXT-X-PLAYLIST-TYPE:VOD` + `seg_00000.bmp` + `#EXT-X-ENDLIST`，`__assets` 静态图），本轮全量 probe 判 `placeholder_nosignal`；成品已 0 条（昨天 01-01 早间轮采纳的这两条是误判，本轮已换掉）；候选池 67,243 条上游条目里 150 条来自该域（130 个唯一地址），全部 `placeholder_nosignal`，未进成品。
 
 ## 文件说明
 
 | 文件 | 内容 | 条目 |
 |---|---|---|
-| `liyihua327-cool.m3u` | **主文件**：全部测通线路，按 央视 → 地方台 → 港澳台 → 国际频道 → 其他 五组排列 | 447 |
-| `liyihua327-cool.txt` | 主文件的 TXT 版（TVBox / 影视仓直接导入，`#genre#` 分组同上） | 447 |
-| `iptv-cn.m3u` | 仅中国大陆（同一文件内先 央视 38 条、再 地方台 232 条） | 270 |
-| `iptv-hktw.m3u` | 仅港澳台 | 128 |
-| `iptv-intl.m3u` | 仅国际频道（CNN / BBC / NHK 等） | 49 |
-| `iptv-all.m3u` / `iptv-all.txt` | 与主文件内容一致（兼容旧文件名） | 447 |
-| `iptv-unverified.m3u` | 备用池：云端测不通、但国内网络有机会可用的源（已去掉提到央视主力的线路，分组标签同五组） | 975 |
+| `liyihua327-cool.m3u` | **主文件**：全部测通线路，按 央视 → 地方台 → 港澳台 → 国际频道 → 其他 五组排列 | 448 |
+| `liyihua327-cool.txt` | 主文件的 TXT 版（TVBox / 影视仓直接导入，`#genre#` 分组同上） | 448 |
+| `iptv-cn.m3u` | 仅中国大陆（同一文件内先 央视 38 条、再 地方台 230 条） | 268 |
+| `iptv-hktw.m3u` | 仅港澳台 | 132 |
+| `iptv-intl.m3u` | 仅国际频道（CNN / BBC / NHK 等） | 48 |
+| `iptv-all.m3u` / `iptv-all.txt` | 与主文件内容一致（兼容旧文件名） | 448 |
+| `iptv-unverified.m3u` | 备用池：云端测不通、但国内网络有机会可用的源（已去掉提到央视主力的线路，分组标签同五组） | 972 |
 
 ### 分组口径（2026-12-13 19:42 起）
 
 | 顺序 | 分组 | 内容 | 当前 |
 |---|---|---|---|
 | 1 | `央视` | CCTV 系（CCTV-1 ~ 17、CCTV-4K、CCTV-5+，以及带 CCTV 名头的付费频道）；线路全部来自 `LiuQ780/m3utv`，组内按台号排 | 20 频道 / 38 条 |
-| 2 | `地方台` | 各省卫视（含金鹰卡通、卡酷少儿、哈哈炫动等上星频道）+ 各省市地方频道；组内卫视排前面 | 132 频道 / 232 条 |
-| 3 | `港澳台` | 香港、澳门、台湾频道（含 8 个白名单台，第 1 路国内直连 / 官方直链优先） | 91 频道 / 128 条 |
-| 4 | `国际频道` | CNN、BBC、NHK、Arirang、TRT World 等，以及 CGTN 英/纪录/法/西/俄/阿 | 27 频道 / 49 条 |
+| 2 | `地方台` | 各省卫视（含金鹰卡通、卡酷少儿、哈哈炫动等上星频道）+ 各省市地方频道；组内卫视排前面 | 133 频道 / 230 条 |
+| 3 | `港澳台` | 香港、澳门、台湾频道（含 8 个白名单台，第 1 路国内直连 / 官方直链优先） | 94 频道 / 132 条 |
+| 4 | `国际频道` | CNN、BBC、NHK、Arirang、TRT World 等，以及 CGTN 英/纪录/法/西/俄/阿 | 27 频道 / 48 条 |
 | 5 | `其他` | 落不进前四组的频道（兜底位；当前 0 条，所以 m3u/txt 里暂不出现这一组） | 0 频道 / 0 条 |
 
 - 分组顺序与规则写在 `scripts/test_streams.py`（`GROUP_ORDER` / `group_of()`），`--stage build`
@@ -97,7 +103,8 @@ https://raw.githubusercontent.com/casico666/liyihua327/main/iptv-intl.m3u
 - CCTV文化精品：LiuQ780 里没有；原唯一源 `live.264788.xyz/.../yangshiwenhuajingpin` 12-26 晚整站 302 到 `static.tv.darwinchow.com/status/error_account_pirated.mp4`（任何 UA 都是报错片）→ `placeholder_pirated` 删除；12-27 早复核 12 条候选仍全败、暂无替代 → 仍缺台。
 
 
-**地方台（132 个频道 / 232 条线路）**
+**地方台（133 个频道 / 230 条线路）**
+- 01-02 早：3 轮复核救回 句容党建 / 句容生活（`jrlive.jrntv.com` 3/3 480 ms）、新沂生活（`live.xysrmt.cn` 3/3 356 ms）、汶川新闻综合（`ysxtv.cn` 3/3 412 ms）、安徽卫视（`piccpndks…anhui_2` 3/3 559 ms）、延边卫视（`srs.iybtv.cn` 3/3 516 ms）、南宁影视娱乐（`hls.nntv.cn` 3/3 625 ms）、怀仁综合（705 ms）、长春综合 / 松原新闻综合 / 前郭综合（`stream2.jlntv.cn` 3/3 455 / 477 / 480 ms）、吉林市新闻综合（625 ms）、农安新闻综合（665 ms）；**剔除 catvod.com 10 秒 VOD 占位 32 条**（31 个卫视各 1 条 + 三沙卫视 2 条）→ **三沙卫视 掉台**、卫视改用第 2 路真线；**康巴卫视 掉台**（`8.134.101.151/kangba` 变 `placeholder_vod`，71 条候选 0 可拉）；160 条地方台上限轮换：新增/回归 天祝综合、浙江留学、浙江民生休闲、河北农民、苏州4k、广西国际、平泉综合、任丘综合、福州少儿 (FZTV-少儿)、昌黎综合、津南一套、余姚新闻综合 (576p)、汾西综合、武进生活 (576p)、武进新闻 ×2、上虞1新闻综合 (720p)、嵊泗综合；挤出 萧山新闻综合、嵊州新闻综合、浙江经济生活（同流以「浙江经视」在位）、上虞文化影院、新沂新闻、东阳影视生活、普陀新闻综合、平湖民生休闲、永嘉新闻综合、新昌休闲影视 (1080p)、数码时代、延边-2、怀仁综合（已复核通过但配额所限）、古县综合、新闻综合 等；山东卫视 1→2 条，厦门卫视 / 黑龙江卫视 2→1 条
 - 01-01 晚：**人间卫视 救回 2 条**（`http://4gtv.cnlive.club/channel/7ed5b6d3/index.m3u8?q=1782639885837` 4/4 180 ms + `https://5ddce30eb4b55.streamlock.net/bltvhd/bltv1/chunklist_w511254805.m3u8` 4/4 829 ms），今晨被 160 条上限挤出；其余 >1000 ms 首路留观未换（多为浙江 cztvcloud 晚高峰与 jlntv 系列，无 ≥30% 更快稳定替补）
 - 01-01 早：全量重测 + 3 轮低并发复核：**山东教育卫视 救回**（`shangyan…G_SDETV` 3/3 437 ms）、**句容党建 / 句容生活 救回**（`jrlive.jrntv.com` 3/3 464 / 490 ms）、**怀仁综合 / 武进生活 救回**（810 / 877 ms）；160 条地方台上限轮换：新增上虞新闻综合、上虞文化影院、上虞新商都、兰溪新闻综合、云和新闻综合、东阳影视生活、汶川新闻综合、古县综合、南宁影视娱乐、嘉峪关综合、张掖新闻综合、延边2、新闻综合，挤出 人间卫视、浙江遂昌、嵊泗综合、浙江民生休闲、浙江经视、广西国际、浙江钱江都市、河北农民、清河经济综艺、滦平新闻、兴隆综合、昌黎综合、海宁新闻综合、祁门综合、福州生活、句容影院、平泉综合、睢宁综合 等（非死链，配额所限）
 - 12-31 晚：**删 1 条死线 / 救回 人间卫视 2 条 / 换 2 台首路**：金鹰卡通 第 2 路 `phoneal.qing.mgtv.com/…` 令牌过期 `http_410` 0/5 → 删线留台（第 1 路 `shangyan…G_JINYING` 778 ms 在位）；人间卫视救回 `http://4gtv.cnlive.club/channel/7ed5b6d3/index.m3u8`（4/4 139 ms）+ `https://5ddce30eb4b55.streamlock.net/bltvhd/bltv1/playlist.m3u8`（4/4 1,019 ms）；浙江卫视 首路 → `http://ali-m-l.cztv.com/channels/lantian/channel01/1080p.m3u8`（4/4 682 ms，原 1,456 ms）；江苏卫视 两路互换：第 1 路 `shangyan…G_JIANGSU-HQ`（4/4 758 ms）、第 2 路 `8.138.7.223/tv/jsws4k.php`（4/4 1,179 ms）
@@ -142,7 +149,8 @@ https://raw.githubusercontent.com/casico666/liyihua327/main/iptv-intl.m3u
   掉台 东莞新闻综合、兵器科技、嘉兴新闻综合、太谷新闻综合、康巴卫视、新沂生活、武进新闻 / 生活、
   永昌综合、沐川综合等（另有浙江遂昌等县级台因地方台 160 条上限被挤出））
 
-**港澳台（91 个频道 / 128 条线路）**
+**港澳台（94 个频道 / 132 条线路）**
+- 01-02 早：**3 条 `176868.cloud` 酒店源复核通过**（中天娱乐台 3/3 632 ms、中天亞洲台 2/3 306 ms、纬来电影台 3/3 926 ms）；**TVB少儿**（hrtv 3/3）回归、**八大娱乐台**、**中天新聞台**、**民视旅游台**、**明珠频道**（`10.fast.hidns.vip/163189/mzt/`）进入表内；hrtv 恢复（东森电影台 3/3 655 ms、东森洋片台 3/3 705 ms、靖天综合台、纬来电影台），4gtv 救回 中视 / 中视新闻 / 华视 / 华视新闻 / 东森新闻台 / 三立综合台 / 中天新闻台；**剔除 catvod.com 占位 4 条** → **纬来育乐台 掉台**（2 条全是占位）、东森洋片台 2→1 只留 hrtv；**卫视中文台 掉台**（`skygo.mn` 404）；TVBS 亚洲台 / 纬来电影台 / 靖天综合台 2→1 条；华视、民视综艺台、民视影剧台、东森美洲卫视、东森财经新闻台、八大第一台、华丽翡翠台 1→2 条
 - 01-01 晚：**民视影剧台 救回**（`http://newtvsuper.com/play/sl3_vuhzClmRELuxF4twhjEZC3S7QKH5gbIsf7qOFtA` 4/4 301 ms）；**换 4 条第 2 路**（民视第一台 / 民视台湾台 → newtvsuper 4/4 298 / 300 ms，中天新闻台 → `8.134.101.151/ztxw` 4/4 733 ms，RTHK 31 → `cdn.metvbox.stream/…/708707.m3u8` 4/4 111 ms）；**删 4 条 hrtv 死线**：中天娱乐台 / 靖天电影台 第 2 路（第 1 路在位）、TVB少儿（掉台）、东森综合台（掉台，同流仍以「東森綜合2台」在表内 42 ms）；hrtv 其余 5 条 2.1–7.7 s 留观
 - 01-01 早：**3 条 `176868.cloud` 酒店源 复核通过**（八大第一台 6/8 523 ms、中天娱乐台 7/8 487 ms、纬来电影台 8/8 825 ms）；**东森幼幼台 救回** `r.il.cdn-redge.media…yoyo` 3/3 1,126 ms；**香港C+频道 救回** `ottproxy2.ist.ooo` 3/3 310 ms；新增 TVB少儿（hrtv）、公视（hrtv）、中天亞洲台（176868 酒店源）；台视新闻 → 台视新闻台 + TW台视新闻；TVB娱乐新闻台 第 2 路 `tv.cloudcdn.me/live.ts?channelId=132168` 3/3 662 ms；澳视澳门 第 2 路 `live5.tdm.com.mo/ch1/ch1.live/playlist.m3u8` 3/3 551 ms；**民视影剧台 掉台**（hrtv 0/3 timeout）；东森美洲卫视 / 民视综艺台 2→1 条；凤凰中文 第 1 路回到 8445 `1020_1`（wnhhh 06:04 版重新列出）
 - 12-31 晚：**无换无删（复核保留）**：3 条 `176868.cloud` 酒店源 4 轮复核通过（八大第一台 4/4 721 ms、中天娱乐台 3/4 632 ms、纬来电影台 3/4 1,056 ms）；东森洋片台 第 2 路 hrtv 4/4 1,101 ms；中天亚洲台 `tv.cloudcdn.me` 4/4 642 ms；ViuTV 两路 4/4 104 / 88 ms
@@ -199,7 +207,8 @@ https://raw.githubusercontent.com/casico666/liyihua327/main/iptv-intl.m3u
   12-20 早：回归 / 新增 凤凰香港台（`cdn5.163189.xyz/163189/fhhk`）、东森新闻美洲（`38.64.72.148`）、香港C+频道（`ottproxy2.ist.ooo`）、纬来电影台（`hrtv`）、梅州客家生活（`livepull.hellohakka.cn`）；掉台 Now新聞台、RTHK普通话台、三立新闻台
   12-20 晚：香港卫视第 1 路 `8.134.101.151/hks`（1,692 ms）→ `piccpndali.v.myalicdn.com/audio/xianggangweishi_2.m3u8`（3/3，842 ms）
 
-**国际频道（27 个频道 / 49 条线路）**
+**国际频道（27 个频道 / 48 条线路）**
+01-02 早：**BBC One 救回**（redge 3/3 953 ms）、**CBS News 2 条**（`dai.google.com` 3/3 57 ms + `jmp2.uk` 3/3 171 ms）、**Sky News 第 2 路** `d39chvnx…cloudfront` 3/3 314 ms、**NHK World** `media-osa` 3/3 30 ms、**Bloomberg US** 3/3 103 ms、**France 24** 3/3 100 ms、**CGTN 西语** `0472.org/hls/cgtnx` 3/3 70 ms、**AJE 第 2 路** `epg.pw` 3/3 196 ms、**Arirang TV 第 2 路**（edgesuite `arirang_3ch` 3/3 497 ms）回来了；**CGTN 法语 / 俄语 的 `iptv.yang-1989.xyz` Relay 假直播第 2 路剔除**（单分片 10 秒 VOD）→ CGTN 法语 第 2 路 改 amagi `cgtn-fr-rakuten` 3/3 279 ms，CGTN 俄语 只剩官方 `russian-liveali` 1 条（`0472 cgtne/cgtnf` 0/3）；**TRT 2 仍缺**（无候选）
 01-01 晚：**Arirang TV 第 1 路 换** `https://amdlive-ch01-g-ctnd-com.akamaized.net/arirang_1gch/smil:arirang_1gch.smil/playlist.m3u8`（4/4 105 ms，原 2,231 ms）；**TRT 2 掉台**（0/5 `http_403`，无替代）；BBC One redge 4/4 984 ms 在位（`one.st23.lol` 疑 BBC Earth 串台未采用）；CGTN 法语 2 路在位（542 / 889 ms）
 01-01 早：**BBC One 救回** 3/3 952 ms；**CBS News 2 条**（`dai.google.com` 50 ms + `jmp2.uk/plu-6350fdd…` 179 ms）；**TRT 2 救回** 3/3 419 ms；**CGTN 俄语 第 2 路** `iptv.yang-1989.xyz/cn/ur5grq` 3/3 534 ms；**CGTN 法语 第 2 路** `iptv.yang-1989.xyz/cn/4n94cf` 3/3 533 ms；**Sky News 第 2 路** `d39chvnx…cloudfront` 3/3 304 ms；Fox News 2→1 条（`p14.usnlive.com` 0/3 403）；BBC News / CGTN 英语 等照旧；CNBC Asia、农林卫视、CCTV文化精品 仍缺；Sky News Arabia / Weather 循环被 `CROSS_CONTAM` 挡在门外
 12-31 晚：**TRT 2 救回** `https://tv-trt2.medya.trt.com.tr/master.m3u8`（4/4 1,632 ms，二次 245 ms）；**CGTN 英语换 2 路**（amagi 4/4 173 ms + `https://0472.org/hls/cgtn.m3u8` 4/4 499 ms）；**CGTN 纪录 换首路** amagi `cgtndocumentary-rakuten-0ql8j`（4/4 196 ms）；**TRT World 换 2 路**（官方 4/4 689 ms + antik `dash2.antik.sk` 4/4 725 ms）；BBC One redge 4/4 935 ms 在位；CNBC Asia 仍缺（`freem3u.xyz…vid=9855` 0/4 `http_502`）
@@ -318,7 +327,7 @@ TRT World（`av.hellasnet.tv` 连接失败）、CNN Headline News 掉台；CGTN 
 1. **抓取**：`scripts/fetch_sources.py` 读取 `sources.json`（25 仓库 / 79 文件），
    全部下载到 `src/`，同时记录每个仓库的 `pushed_at`、star 数、License。
 2. **解析去重**：`scripts/test_streams.py` 支持 `.m3u` / `.m3u8` / `.txt(#genre#)`，
-   按流地址去重（67,912 条来自上游 → 34,288 个唯一地址，另补入 3 个 `bulem59` 酒店源地址 = 34,291 个被测地址）。
+   按流地址去重（67,243 条来自上游 → 34,010 个唯一地址，另补入 10 条轮前备份条目与 CGTN 法语 amagi = 34,020 个被测地址）。
 3. **并发实测**（HTTP 200/206、跟随 301/302）：
    - 记录 **TTFB**（首包时间）；
    - 对 HLS：校验返回体确实是 `#EXTM3U`，若是 master playlist 会继续下钻到
@@ -342,28 +351,28 @@ TRT World（`av.hellasnet.tv` 连接失败）、CNN Headline News 掉台；CGTN 
 | 顺序 | 分组 | 线路 | 频道 |
 |---|---|---|---|
 | 1 | 央视 | 38 | 20 |
-| 2 | 地方台 | 232 | 132 |
-| 3 | 港澳台 | 128 | 91 |
-| 4 | 国际频道 | 49 | 27 |
+| 2 | 地方台 | 230 | 133 |
+| 3 | 港澳台 | 132 | 94 |
+| 4 | 国际频道 | 48 | 27 |
 | 5 | 其他 | 0 | 0 |
-| | **合计** | **447** | **270** |
+| | **合计** | **448** | **274** |
 
 实测结果分布（按测速时的地区口径统计：央视 + 地方台 = 中国大陆）：
 
 | 地区 | 线路 | 频道 | TTFB 中位 | 最快 | 最慢 |
 |---|---|---|---|---|---|
-| 央视（仅 5 条可测） | 38 | 20 | 764 ms | 549 ms | 1,302 ms |
-| 地方台（232 条可测） | 232 | 132 | 886 ms | 79 ms | 7,074 ms |
-| 港澳台（125 条可测） | 128 | 91 | 344 ms | 57 ms | 7,708 ms |
-| 国际频道（49 条可测） | 49 | 27 | 542 ms | 55 ms | 4,111 ms |
+| 央视（仅 9 条可测） | 38 | 20 | 565 ms | 212 ms | 1,649 ms |
+| 地方台（230 条可测） | 230 | 133 | 449 ms | 30 ms | 2,222 ms |
+| 港澳台（127 条可测） | 132 | 94 | 117 ms | 28 ms | 2,127 ms |
+| 国际频道（48 条可测） | 48 | 27 | 287 ms | 30 ms | 1,261 ms |
 
-（以上是 **2027-01-01 19:00 晚间检查换源轮**的 TTFB（本轮现场逐条重测，多轮取中位；本轮换上的 / 新增的取 4 轮低并发复测中位，按组中位 / 最快 / 最慢）。
-央视 38 条里 33 条是 LiuQ780 国内直连（8888 等非标端口），云端测不了，
-764 ms 只是剩下 5 条（CCTV-17 ×2、CCTV-4K ×2、CCTV-8K ×1）的值。
-港澳台 128 条里 3 条没计入（非标端口）：凤凰中文第 1 路 8445、凤凰资讯第 1 路 8445、明珠台第 1 路 183.62.8.58:50085。
-地方台最慢是张掖新闻综合（7,074 ms）、南宁影视娱乐（6,088 ms）、余姚新闻综合（4,566 ms）、嘉峪关综合（4,466 / 4,232 ms）、南宁影视娱乐（4,352 ms）、上虞新闻综合（4,212 ms）、延边卫视（4,112 ms）、亳州农村（3,882 ms）；
-港澳台最慢靖天综合台（7,708 ms）、公视（6,527 ms）、东森电影台（4,718 ms）、纬来电影台（4,173 ms）、鏡電視新聞台（2,538 ms）、TVB Plus 第 2 路（2,507 ms）、寰宇新聞台（2,496 ms）——前 4 条与 hrtv 今晚劣化有关；
-国际频道最慢 Arirang TV 第 2 路（4,111 ms，低并发复测 1,082 ms）、CGTN 纪录（1,952 ms）、TRT World 第 1 路 mumbai-edge（1,794 ms）、BBC One（1,416 ms，低并发 984 ms）、France 24 English（1,272 ms）。
+（以上是 **2027-01-02 06:00 早间全量更新轮**的 TTFB（本轮全量 probe + 低并发续跑复测 + 3 轮复核采纳后的终值，按组中位 / 最快 / 最慢）。
+央视 38 条里 29 条是 LiuQ780 / 上游国内直连（非标端口或本轮 connect_error），云端测不了，
+565 ms 只是剩下 9 条（CCTV-8、CCTV-17 ×2、CCTV-11、CCTV-6、CCTV-5+、CCTV-8K、CCTV-4K ×2）的值。
+港澳台 132 条里 5 条没计入：凤凰中文第 1 路 8445、凤凰资讯第 1 路 8445、明珠台第 1 路 183.62.8.58:50085（三条非标端口）+ 翡翠台、新唐人亚太台（写死第 1 路，本轮 probe 记 connect_error）。
+地方台最慢是东莞新闻综合（2,222 ms）、南宁影视娱乐（2,207 ms）、上虞1新闻综合 (720p)（1,805 ms）、安多卫视（1,737 ms）、新昌新闻综合（1,632 ms）、武进新闻 (576p)（1,494 ms）、张掖新闻综合（1,460 ms）、宁夏卫视（1,403 ms）；
+港澳台最慢 TVB少儿（2,127 ms）、八大第一台（1,432 ms）、梅州客家生活（1,407 ms）、八大娱乐台（1,158 ms）、东森幼幼台（1,131 ms）、三立新闻台（1,092 ms）、澳视澳门（1,033 ms）、纬来电影台（926 ms）；
+国际频道最慢 CNA（1,261 ms）、BBC One（953 ms）、VOA（656 ms）、TV5Monde（604 ms）、CGTN 纪录（578 ms）、TRT World（572 ms）。
 中位数随并发与到各地的路由波动，本表只用来说明线路活不活，不代表国内秒播体验。）
 
 上一轮 12-28 晚间检查全流程：备份 `dist/` + `README.md`（另存 `work/build-stats-before-1900-1228.json`、`work/picked-before-1900-1228.json`）→ `work/backup-1228-1900/` → `work/evening-1228e.py --phase probe --conc 24` 对现有 433 条逐条强制 IPv4 重测（首轮可拉 320 / 非标端口跳过 37 / 失败 76；国际频道 14 条同批 connect_error 瞬时抖动，低并发 3 轮复测恢复 13 条）→ `work/recheck-1228e.py`（并发 8）对失败与 >1000 ms 的连测 2 轮（累计 3–4 轮）→ `work/merge-1228e.py` 取中位数 → **可拉 395 / 非标端口跳过 37 / 确认失效 1** → `python3 scripts/fetch_sources.py` 重抓 25 仓库 / 79 文件（**77/79 成功，14.3 MB**；`doulinwan/aptv-live` 的 `out/tv.m3u`、`out/tv.txt` 仍 404）→ `work/e1228e-cands.py --conc 16` 对 1 个死链频道 + 87 个慢首路收集 793 条候选（109 条可拉）→ `work/verify-cands-1228e.py --conc 6 --rounds 4` 4 轮复测 → `work/verify-kenji-1228.py`（25 条 × 3 轮）独立复核 Kenji 18:11 第 6 份报告（CGTN 法语 / TRT 2 / 江苏卫视 4K / NTD English / 明珠新线 / hrtv / Relay 新路径 / CNBC Asia）+ ffprobe → 给 `scripts/test_streams.py` 改 3 处（`trt2` 别名 + `INTL_BRANDS`、`_last_segment()` 回退、`_get_all()` 大列表完整读）→ 写 `work/1228e-plan.json` → `work/apply-1228e.py` 从 `work/backup-1228-1900/dist/` 一次性生成 dist：换 8、删 1、新增 2，未跑 `--stage build` / `--stage priority`。最终 434 条 / 269 频道；`iptv-unverified.m3u` 未动（md5 不变），五分组顺序与其余条目保持不变。
@@ -375,6 +384,12 @@ TRT World（`av.hellasnet.tv` 连接失败）、CNN Headline News 掉台；CGTN 
 本轮晚间检查全流程：备份 `dist/`、`README.md`、`work/build-stats.json`、`work/picked.json`、`work/entries.json` → `work/backup-1231-1900/` → `work/evening-1231e.py --phase probe --conc 24` 对现有 442 条逐条强制 IPv4 重测（82 s：首轮可拉 337 / 非标端口跳过 37 / 失败 68）→ `work/recheck-1231e.py --rounds 1 --conc 6 --slow 1000` 两轮（174 条 → 161 可拉，95 s；116 条 → 114 可拉，36 s）→ `work/merge-1231e.py` → 可拉 404 / 非标端口跳过 37 / 失败 1 → `work/verify-dead-1231e.py 3 5` 复核 1 条（金鹰卡通 第 2 路 0/5 `http_410`）→ `python3 scripts/fetch_sources.py` 重抓 25 仓库 / 79 文件（**77/79 成功，14.5 MB**；`doulinwan/aptv-live` 的 `out/tv.m3u`、`out/tv.txt` 仍 404）→ `work/e1231e-cands.py --conc 16` 对 1 条死链 + 56 个单次 >1000 ms 首路收集 713 条候选（70 可拉）→ `work/1231e-missing.py 16` 对仍缺台（TRT 2 / CNBC Asia / 农林卫视 / CCTV文化精品 / 人间卫视）52 条候选探活 → `work/verify-list-1231e.py`（并发 4、4 轮）复核 60 条（候选 + Kenji 18:14 第 9 份报告线索）→ 写 `work/1231e-plan.json` → `work/apply-1231e.py` 从 `work/backup-1231-1900/dist/` 一次性生成 dist（每条 URL 过 `clean_url`）：换 8、删 1、新增 3，未跑 `--stage build` / `--stage priority`。最终 444 条 / 275 频道；`iptv-unverified.m3u` 未动（md5 不变），五分组顺序与其余条目保持不变。
 
 本轮晚间检查全流程：备份 `dist/`、`README.md`、`work/build-stats.json`、`work/picked.json`、`work/entries.json`、`work/results.json`、`sources.json` 与 `notes.md` → `work/backup-0101-1900/` → `work/evening-0101e.py --phase probe --conc 24` 对现有 449 条逐条强制 IPv4 重测（34 s：首轮可拉 347 / 非标端口跳过 36 / 失败 66）→ `work/recheck-0101e.py --rounds 2 --conc 6 --slow 1000`（183 条 → 168 可拉，85 s；99 条 → 90 可拉，56 s）→ `work/merge-0101e.py` 取中位数 → 可拉 404 / 非标端口跳过 36 / 失败 9 → `work/verify-dead-0101e.py 3 5` 复核 9 条 → 全部 0/5 确认失效 → `python3 scripts/fetch_sources.py` 重抓 25 仓库 / 79 文件（**77/79 成功，14.7 MB**；`doulinwan/aptv-live` 仍 404）→ `work/e0101e-cands.py --conc 16` 对 9 条死线 + 42 个单次 >1000 ms 首路收集 481 条候选（30 可拉）→ `work/missing-0101e.py 16` 按精确名（含繁体 / 「Relay」变体）为 掉台 / 弱线 / 仍缺台收集 145 条候选 → `work/extra-0101e.py` 另测 10 条繁体 / 酒店 / Relay 候选 → `work/verify-list-0101e.py`（并发 4、4 轮）复核 17 条候选 + Kenji 18:19 第 10 份报告线索（另 Arirang 6 条、ViuTVsix 2 条单独 4 轮复核）→ 写 `work/0101e-plan.json` → `work/apply-0101e.py` 从 `work/backup-0101-1900/dist/` 一次性生成 dist（每条 URL 过 `clean_url`）：换 5、删 5、新增 3，未跑 `--stage build` / `--stage priority`。最终 447 条 / 270 频道；`iptv-unverified.m3u` 未动（md5 不变），五分组顺序与其余条目保持不变；`work/spotcheck-0101e.py` 抽查 3 轮 20 条（seed 20261230 / 20261231 / 20270101）→ **56/60 = 93%**。
+
+本轮早间全量流程：备份 `dist/`、`README.md`、`work/build-stats.json`、`work/picked.json`、`work/entries.json`、`work/results.json`、`sources.json`、`scripts/test_streams.py` → `work/backup-0102-0600/` → 删 `work/results.json` 清缓存 → `python3 scripts/fetch_sources.py`（**77/79 成功，14.6 MB**；`doulinwan/aptv-live/out/tv.m3u`、`out/tv.txt` 仍 404 沿用旧缓存）→
+`python3 scripts/test_streams.py --stage probe --conc 60`（**34,010 个唯一地址**，分 6 段断点续跑，首轮可拉 **3,839**）→ `work/retry-0102.py`（断点续跑断瞬态失败）r1 并发 120 → 5,165、r2 并发 120 → 5,870、`work/retry-0102-429.py`（并发 16）→ 5,886 →
+`work/verify-0102.py` 并发 4、3 轮复核 69 条昨夜成品里掉线 / 瞬态旧线（4gtv 系列 / hrtv / cztvcloud / jlntv / 句容 / 176868 酒店源 / BBC One / Sky News / NHK / Bloomberg / CBS News / AJE / CGTN 西语 / Arirang 等）→ 59 条采纳（3/3 55 条 + 2/3 4 条）→ `work/adopt-0102.py` 写回 results 并把 9 条缺的条目（3 条 `176868.cloud` 酒店源 + 6 条上游旧条目）从轮前备份补进本次 `work/entries.json`（不进 `sources.json`）→
+`--stage build` → 455 条 / 276 频道 → `work/verify-0102.py` 3 轮复核 CGTN 法语 amagi `cgtn-fr-rakuten`（3/3 279 ms）→ 补入 entries 与 results → `--stage build` → 456 条 / 276 频道 →
+`work/strict-0102.py` 对成品 402 条非固定线路跑严格可播复核（分片 + ffprobe + `#EXT-X-ENDLIST`）→ 发现 **`catvod.com` 38 条是 10 秒 VOD 占位（`www.catvod.com/backup.m3u8`）** → 把 41 条 catvod 结果标 `placeholder_vod_catvod` → `--stage build` → 最终 **448 条 / 274 频道**（央视 38/20、地方台 230/133、港澳台 132/94、国际频道 48/27）；`work/spotcheck-0102.py` 抽查 3 轮 20 条（seed 20261230 / 20261231 / 20270101）→ **59/60 = 98%**。
 
 本轮早间全量流程：备份 `dist/`、`README.md`、`work/build-stats.json`、`work/picked.json`、`work/entries.json`、`work/results.json` → `work/backup-0101-0600/` → 删 `work/results.json` 清缓存 → `python3 scripts/fetch_sources.py`（**77/79 成功，14.8 MB**；`doulinwan/aptv-live/out/tv.m3u`、`out/tv.txt` 仍 404 沿用旧缓存）→ `python3 scripts/test_streams.py --stage probe --conc 60`（**34,288 个唯一地址**，分 6 段断点续跑，首轮可拉 **3,967**）→ `work/retry-0101.py`（断点续跑断瞬态失败）r1 并发 40→120 → 5,499、r2 并发 120 → 6,058、`work/retry-0101-429.py`（并发 10）→ 6,084 → `work/verify-0101.py` 并发 4、3 轮复核 34 条（BBC One / CBS News / TRT 2 / 东森幼幼台 / 民视影剧台 / 香港C+频道 / 山东教育卫视 / 句容党建·生活 / 怀仁 / 滦平 / 平泉 / 武进生活）→ 26 条采纳；3 条 `176868.cloud` 酒店源另 5 轮全部 5/5（`work/verify-0101b.json`）→ `work/adopt-0101.py` 写回 results 并把 3 条 `bulem59` 酒店条目从备份补进本次 `work/entries.json`（不进 `sources.json`）→ `--stage build` → 再 `work/verify-0101.py` 3 轮复核 15 条「少线」候选（CGTN 俄语 / 法语 / Sky News / Fox News / TVB娱乐新闻台 / 民视综艺台 / 澳视澳门 / 东森美洲卫视）→ 采纳 6 条 → 再 `--stage build` → 最终 **449 条 / 271 频道**（央视 38/20、地方台 230/131、港澳台 131/92、国际频道 50/28）；`work/spotcheck-0101.py` 抽查 3 轮 20 条（seed 20261230 / 20261231 / 20270101）→ **58/60 = 97%**。
 
@@ -463,6 +478,15 @@ TRT World（`av.hellasnet.tv` 连接失败）、CNN Headline News 掉台；CGTN 
   ⑤ **上游异动（19:10 CST fetch 的 pushed_at UTC）**：`hujingguang/ChinaIPTV` 11:05:09Z、`wnhhh/iptv-list` 10:34:59Z（列表头「更新时间 2027-01-01 18:34:49　频道数: 879　线路数: 1013」）、`sting2k1/iptv-aggregator` 10:28:38Z、`kakaxi-1/IPTV` 10:17:32Z、`iptv-org/iptv` 10:11:19Z、`vbskycn/iptv` 10:08:41Z、`Titancar98/hk-iptv` 09:03:56Z、`fanmingming/live` 08:23:08Z、`kf129378/iptv-playlist` 07:38:32Z、`tinyproductlab/yimu-m3u-auto` 07:01:27Z、`dickens0904/crab-tv-live` 06:37:24Z、`NotYoungLang/tvbox-live-simple` 06:27:54Z、`raymondchanzip-cell/IPTV-Auto-Update` 06:20:40Z 等；`LiuQ780/m3utv` 03:31:15Z（15,180 条 / 3,557,960 B，与早间同条目数）、`doulinwan/aptv-live` 仍 404（停摆第 13 日）。
   ⑥ **本轮 `scripts/test_streams.py` 改动**：无。
   ⑦ **抽查三轮**（seed 20261230 / 20261231 / 20270101，跳过央视组与白名单 8 条第 1 路，候选池 401 条）**17/20、19/20、20/20 = 56/60 = 93%**（失败 4 条：3 条 cztvcloud 晚高峰 + ViuTVsix 第 1 路 `viu6.flv` 瞬时 404，随后 4/4 163 ms 通过）。
+- **换源记录（2027-01-02 06:00 早间全量更新轮）**：清缓存全量重测 34,010 个唯一地址（+10 条补入 = 34,020 结果）→ 首轮可拉 3,839 → r1 5,165 → r2 5,870 → 429 补测 5,886 → 3 轮低并发复核采纳 60 条 → **5,946 可拉**（17.5%）→
+  重抓 25 仓库 / 79 播放列表（77/79 成功，14.6 MB）→ `--stage build` 456 条 / 276 频道 → **严格可播复核发现 `catvod.com` 38 条 10 秒 VOD 占位** → 剔除后 `--stage build` → **448 条 / 274 频道**（较 01-01 19:00 的 447 / 270：线路 +1、频道 +4；316 条 URL 不变、131 条换掉或删除、132 条新增）。
+  ① **假直播剔除**：`iptv.catvod.com/catvod.php?id=*`、`live.catvod.com/live.php?id=*` 全部 302 到 `www.catvod.com/backup.m3u8`（5×2 s VOD、`#EXT-X-ENDLIST`，36 个台同一份 258 B 播放列表）→ 41 条结果标 `placeholder_vod_catvod` → 成品 0 条；**三沙卫视**（原 2 条全是占位）与 **纬来育乐台**（原 2 条 `live.catvod.com` 全是占位）掉台，东森洋片台 只留 hrtv。
+  ② **`iptv.yang-1989.xyz` Relay 假直播**：`/cn/4n94cf.m3u8`、`/cn/ur5grq.m3u8` 实测单分片 10 秒 VOD（`seg_00000.bmp` + ENDLIST）→ 本轮 probe 判 `placeholder_nosignal`，成品 0 条；CGTN 法语 第 2 路 改 amagi `cgtn-fr-rakuten` 3/3 279 ms，CGTN 俄语 只剩官方 1 条；候选池 150 条 yang Relay 条目（130 唯一 URL）全部 `placeholder_nosignal`。
+  ③ **59 条复核救回**（3/3 55 + 2/3 4）：BBC One 953 ms、CBS News 2 条 57 / 171 ms、Sky News 2nd 314 ms、NHK 30 ms、Bloomberg US 103 ms、France 24 100 ms、CGTN 西语 70 ms、AJE 2nd 196 ms、Arirang 2nd 497 ms；4gtv 中视 / 中视新闻 / 华视 / 华视新闻 / 东森新闻台 / 三立综合台 / 中天新闻台；hrtv 东森电影台 655 ms / 东森洋片台 705 ms / 靖天综合台 / 纬来电影台；3 条 176868 酒店源（中天娱乐台 632 ms、中天亞洲台 2/3 306 ms、纬来电影台 926 ms）；句容党建 / 句容生活 / 新沂生活 / 汶川新闻综合 / 安徽卫视 / 延边卫视 / 南宁影视娱乐 / 怀仁综合 / 长春综合 / 松原新闻综合 / 前郭综合 / 吉林市新闻综合 / 农安新闻综合 等。
+  ④ **掉台**：三沙卫视、纬来育乐台（均因 catvod 占位剔除）、康巴卫视（8.134.101.151/kangba 变 placeholder_vod，其余 71 条候选 0 可拉）、卫视中文台（skygo.mn 404，候选 daioncdn segment_fail）、TRT 2（仍缺）。
+  ⑤ **上游异动（06:08 CST fetch 的 pushed_at UTC）**：`vbskycn/iptv` 22:07:21Z、`wnhhh/iptv-list` 22:06:19Z（列表头「2027-01-02 06:06:08　频道数 1001　线路数 1140」）、`hujingguang/ChinaIPTV` 22:03:13Z、`kakaxi-1/IPTV` 21:13:17Z、`best-fan/iptv-sources` 20:48:45Z、`tinyproductlab/yimu-m3u-auto` 19:55:46Z、`NotYoungLang/tvbox-live-simple` 19:46:20Z、`will2w/auto-m3u` 19:33:23Z、`fanmingming/live` 18:21:28Z、`dickens0904/crab-tv-live` 18:13:08Z、`kf129378/iptv-playlist` 16:26:37Z、`LiuQ780/m3utv` 15:31:19Z（15,112 条 / 3.54 MB）、`iptv-org/iptv` 14:40:31Z 等；`doulinwan/aptv-live` 12-21 15:31:36Z（404 第 14 日）。
+  ⑥ **本轮 `scripts/test_streams.py` 改动**：无。
+  ⑦ **抽查三轮**（seed 20261230 / 20261231 / 20270101，跳过央视组与白名单 8 条第 1 路，候选池 402 条）**20/20、19/20、20/20 = 59/60 = 98%**（唯一失败：海峡卫视 `168.sryze.cc` timeout，同台第 2 路 `by4.nty.tv189.cn` 在位）。
 - **换源记录（2027-01-01 06:00 早间全量更新轮）**：清缓存全量重测 34,288 个唯一地址（+3 条补入酒店源 = 34,291 结果）→ 首轮可拉 3,967 → r1 5,499 → r2 6,058 → 429 补测 6,084 → 低并发 3 轮复核采纳 26 + 6 条 → **6,116 可拉**（17.8%）→
   重抓 25 仓库 / 79 播放列表（77/79 成功，14.8 MB）→ `--stage build` 重建五组 → **449 条 / 271 频道**（较 12-31 19:00 的 444 / 275：线路 +5、频道 −4；324 条 URL 不变、120 条换掉或删除、125 条新增）。
   ① **掉台**：民视影剧台（hrtv 0/3 timeout、litv 0/3）；其余 10 个「掉台」canon 经 3 轮复核救回（BBC One 952 ms、CBS News 2 条 50 / 179 ms、TRT 2 419 ms、东森幼幼台 1,126 ms、香港C+频道 310 ms、山东教育卫视 437 ms、句容党建 464 ms、句容生活 490 ms、怀仁综合 810 ms、武进生活 877 ms）。
