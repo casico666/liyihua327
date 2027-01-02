@@ -36,7 +36,7 @@ http://8.138.7.223/so/tool/live/20261201111447_00007.m3u8
 #EXTINF:-1 tvg-name="CCTV-9" tvg-logo="https://resources.yangshipin.cn/assets/oms/image/202306/2ed1b4deeca179d5db806bb941790f82eb92a1b7299c1c38fe027f95a5caee5e.png" group-title="央视",CCTV-9
 http://122.141.60.94:8888/tsfile/live/0009_1.m3u8?key=txiptv&playlive=1&authid=0
 #EXTINF:-1 tvg-name="CCTV-9" tvg-logo="https://resources.yangshipin.cn/assets/oms/image/202306/2ed1b4deeca179d5db806bb941790f82eb92a1b7299c1c38fe027f95a5caee5e.png" group-title="央视",CCTV-9
-http://192.151.150.154/live/cctv9hd.m3u8
+http://112.123.243.37:50085/tsfile/live/0010_1.m3u8?key=txiptv&playlive=0&authid=0
 #EXTINF:-1 tvg-name="CCTV-10" tvg-logo="https://resources.yangshipin.cn/assets/oms/image/202306/aa6157ec65188cd41826e5a2f088c3d6d153205f5f6428258d12c59999e221aa.png" group-title="央视",CCTV-10
 http://122.141.60.94:8888/tsfile/live/0010_1.m3u8?key=txiptv&playlive=1&authid=0
 #EXTINF:-1 tvg-name="CCTV-10" tvg-logo="https://resources.yangshipin.cn/assets/oms/image/202306/aa6157ec65188cd41826e5a2f088c3d6d153205f5f6428258d12c59999e221aa.png" group-title="央视",CCTV-10
@@ -64,7 +64,7 @@ http://74.91.26.218:82/live/cctv15hd.m3u8
 #EXTINF:-1 tvg-name="CCTV-16 奥林匹克" tvg-logo="https://resources.yangshipin.cn/assets/oms/image/202306/53793fa7bacd3a93ff6dc5d2758418985e1f952a316c335d663b572d8bdcd74d.png" group-title="央视",CCTV-16 奥林匹克
 http://122.141.60.94:8888/tsfile/live/1061_1.m3u8?key=txiptv&playlive=1&authid=0
 #EXTINF:-1 tvg-name="CCTV-16 奥林匹克" tvg-logo="https://resources.yangshipin.cn/assets/oms/image/202306/53793fa7bacd3a93ff6dc5d2758418985e1f952a316c335d663b572d8bdcd74d.png" group-title="央视",CCTV-16 奥林匹克
-http://173.208.234.146/live/cctv16.m3u8
+http://122.136.195.178:8085/hls/16/index.m3u8
 #EXTINF:-1 tvg-name="CCTV-17" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/CCTV17.png" group-title="央视",CCTV-17
 http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-17-HQ/G_CCTV-17-HQ.m3u8
 #EXTINF:-1 tvg-name="CCTV-17" tvg-logo="https://live.fanmingming.cn/tv/CCTV17.png" group-title="央视",CCTV-17
@@ -791,8 +791,6 @@ https://hrtv.118138.xyz/hr/5YWs6KeG.m3u8
 https://r.il.cdn-redge.media/livehls/oil/freetv/live/yoyo/live.livx/playlist.m3u8
 #EXTINF:-1 tvg-name="民视影剧台" tvg-logo="https://gh-proxy.com/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/%E6%B0%91%E8%A7%86%E5%BD%B1%E5%89%A7%E5%8F%B0.png" group-title="港澳台",民视影剧台
 https://hrtv.118138.xyz/hr/5rCR6KeG5b2x5Ymn.m3u8
-#EXTINF:-1 tvg-name="八大第一台" tvg-logo="https://gh-proxy.com/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/%E5%85%AB%E5%A4%A7%E7%AC%AC%E4%B8%80%E5%8F%B0.png" group-title="港澳台",八大第一台
-https://hrtv.118138.xyz/hr/5YWr5aSn56ys5LiA5Y-w.m3u8
 #EXTINF:-1 tvg-name="八大娱乐台" tvg-logo="https://gh-proxy.com/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/%E5%85%AB%E5%A4%A7%E5%A8%B1%E4%B9%90%E5%8F%B0.png" group-title="港澳台",八大娱乐台
 https://hrtv.118138.xyz/hr/5YWr5aSn5aix5LmQ.m3u8
 #EXTINF:-1 tvg-name="台視財經台" group-title="港澳台",台視財經台
@@ -887,6 +885,8 @@ https://voa-ingest.akamaized.net/hls/live/2033874/tvmc06/playlist.m3u8
 https://hls01ns.antenaplay.ro/hls/tv5-monde-europe-sd/index.m3u8
 #EXTINF:-1 tvg-name="BBC One" group-title="国际频道",BBC One
 https://r.eu.cdn-redge.media/livehls/oeu/mt/live/bbc_one/live.livx/playlist.m3u8
+#EXTINF:-1 tvg-name="BBC One" group-title="国际频道",BBC One
+https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/bbc_one/live.livx/playlist.m3u8
 #EXTINF:-1 tvg-name="CNA (Channel NewsAsia)" tvg-logo="https://gh-proxy.com/https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/logo/CNA.png" group-title="国际频道",CNA (Channel NewsAsia)
 https://live1.mediadesk.al/cnatvlive.m3u8
 #EXTINF:-1 tvg-name="CGTN 纪录" group-title="国际频道",CGTN 纪录
